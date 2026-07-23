@@ -66,15 +66,23 @@ document.addEventListener('mouseup', () => {
 
 // Magnetic Elements & Interactive Hover States
 function initCursorHovers() {
+  if (window.matchMedia('(pointer: coarse)').matches) return; // Native touch for phones/tablets
+
+  const swordImg = document.getElementById('sword-img');
+  const defaultSwordSrc = './pointer/Hollow Knight Hornet & Needle Sword--cursor--SweezyCursors.png';
+  const hoverSwordSrc = './pointer/Hollow Knight Hornet & Needle Sword--pointer--SweezyCursors.png';
+
   // Standard Links & Interactive Elements
   document.querySelectorAll('a, button, select, input, .social-link, .nav-logo, .pill, .form-submit, .btn-primary, .btn-ghost').forEach(el => {
     el.addEventListener('mouseenter', () => {
       cursorDot?.classList.add('hovering');
       cursorFollower?.classList.add('hovering');
+      if (swordImg) swordImg.src = hoverSwordSrc;
     });
     el.addEventListener('mouseleave', () => {
       cursorDot?.classList.remove('hovering');
       cursorFollower?.classList.remove('hovering');
+      if (swordImg) swordImg.src = defaultSwordSrc;
       el.style.transform = ''; // reset magnetic pull
     });
 
@@ -97,11 +105,13 @@ function initCursorHovers() {
       cursorDot?.classList.add('hovering');
       cursorFollower?.classList.add('hovering-card');
       if (cursorText) cursorText.textContent = 'EXPLORE';
+      if (swordImg) swordImg.src = hoverSwordSrc;
     });
     el.addEventListener('mouseleave', () => {
       cursorDot?.classList.remove('hovering');
       cursorFollower?.classList.remove('hovering-card');
       if (cursorText) cursorText.textContent = '';
+      if (swordImg) swordImg.src = defaultSwordSrc;
     });
   });
 }

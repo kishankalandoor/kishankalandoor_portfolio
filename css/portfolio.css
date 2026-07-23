@@ -27,35 +27,27 @@ body {
   background: var(--paper);
   color: var(--ink);
   overflow-x: hidden;
-  cursor: none;
+  /* Custom sword cursor as default */
+  cursor: url('../pointer/Hollow%20Knight%20Hornet%20%26%20Needle%20Sword--cursor--SweezyCursors.png') 8 8, auto;
 }
 
-/* ─── AWWWARDS HIGH-CONTRAST DUAL-LAYER CURSOR ─── */
+/* Dictator Mbappe Meme cursor on interactive elements + entire contact section */
+a, button, input, select, textarea, [role="button"], .nav-logo, .pill, .fl-link, .fl-card, .project-item, .rc-item, .ow-card, .social-link, .form-submit, .btn-primary, .btn-ghost, label[for],
+#contact, #contact * {
+  cursor: url('../pointer/Dictator%20Mbappe%20Meme--cursor--SweezyCursors.png') 16 4, pointer;
+}
+
+/* ─── SWORD & DICTATOR CURSOR SYSTEM ─── */
+/* cursor-dot is now hidden — we use CSS cursor: url() for both sprites */
 #cursor-dot {
-  width: 9px;
-  height: 9px;
-  background-color: var(--accent);
-  border: 1.5px solid #ffffff;
-  border-radius: 50%;
-  position: fixed;
-  top: 50vh;
-  left: 50vw;
-  pointer-events: none;
-  z-index: 100000;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 10px rgba(200, 55, 45, 0.8), 0 0 4px #ffffff;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.25s ease,
-    transform 0.2s ease,
-    opacity 0.3s ease;
+  display: none;
 }
 
 #cursor-follower {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--accent);
-  background: rgba(200, 55, 45, 0.08);
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid rgba(200, 55, 45, 0.6);
+  background: rgba(200, 55, 45, 0.06);
   border-radius: 50%;
   position: fixed;
   top: 50vh;
@@ -67,15 +59,15 @@ body {
   align-items: center;
   justify-content: center;
   box-shadow: 0 0 20px rgba(200, 55, 45, 0.3), inset 0 0 10px rgba(200, 55, 45, 0.08);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    transform 0.2s ease,
-    opacity 0.3s ease;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              height 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              background-color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease,
+              transform 0.2s ease,
+              opacity 0.3s ease;
   will-change: left, top, width, height;
 }
 
@@ -94,12 +86,9 @@ body {
 }
 
 /* Hover States */
-#cursor-dot.hovering {
-  width: 5px;
-  height: 5px;
-  background-color: #ffffff;
-  border-color: var(--accent);
-  box-shadow: 0 0 10px #ffffff;
+#cursor-dot.hovering .sword-pointer-img {
+  transform: scale(1.22) rotate(-10deg);
+  filter: drop-shadow(0 4px 12px rgba(200, 55, 45, 0.95)) drop-shadow(0 0 12px #ffffff);
 }
 
 #cursor-follower.hovering {
@@ -107,15 +96,15 @@ body {
   height: 56px;
   background-color: rgba(200, 55, 45, 0.2);
   border-color: var(--accent);
-  box-shadow: 0 0 30px rgba(200, 55, 45, 0.55), inset 0 0 15px rgba(200, 55, 45, 0.2);
+  box-shadow: 0 0 30px rgba(200, 55, 45, 0.6), inset 0 0 15px rgba(200, 55, 45, 0.2);
 }
 
 #cursor-follower.hovering-card {
-  width: 82px;
-  height: 82px;
+  width: 86px;
+  height: 86px;
   background-color: var(--accent);
   border-color: var(--accent);
-  box-shadow: 0 0 40px rgba(200, 55, 45, 0.7);
+  box-shadow: 0 0 40px rgba(200, 55, 45, 0.75);
 }
 
 #cursor-follower.hovering-card #cursor-text {
@@ -123,7 +112,9 @@ body {
   transform: scale(1);
 }
 
-#cursor-dot.active,
+#cursor-dot.active .sword-pointer-img {
+  transform: scale(0.85) rotate(-15deg);
+}
 #cursor-follower.active {
   transform: translate(-50%, -50%) scale(0.82);
 }
@@ -170,11 +161,11 @@ nav.scrolled {
 }
 
 .nav-logo-img {
-  height: 54px;
+  height: 68px;
   width: auto;
   display: block;
-  filter: invert(1) brightness(1.15) drop-shadow(0 2px 10px rgba(255, 255, 255, 0.25));
-  transition: opacity 0.2s ease, filter 0.3s ease;
+  filter: invert(1) brightness(1.2) drop-shadow(0 2px 12px rgba(255, 255, 255, 0.35));
+  transition: opacity 0.2s ease, transform 0.3s ease;
 }
 
 .nav-links {
@@ -1332,25 +1323,37 @@ textarea.form-control {
 /* FOOTER */
 footer {
   background: #050505;
-  padding: 2rem 4rem;
+  padding: 2.5rem 4rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid rgba(255, 255, 255, .05);
 }
 
-.footer-copy {
-  font-size: .65rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, .2);
+.footer-logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.3s ease;
 }
 
-.footer-mark {
-  font-family: var(--ff-serif);
-  font-size: .9rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, .14);
+.footer-logo-link:hover {
+  transform: scale(1.06);
+}
+
+.footer-logo-img {
+  height: 56px;
+  width: auto;
+  display: block;
+  filter: invert(1) brightness(1.2) drop-shadow(0 2px 10px rgba(255, 255, 255, 0.25));
+  transition: opacity 0.3s ease;
+}
+
+.footer-copy {
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .4);
 }
 
 /* REVEAL */
@@ -2154,7 +2157,7 @@ nav.scrolled.nav-dark .nav-burger span {
   }
 
   .nav-logo-img {
-    height: 44px;
+    height: 50px;
   }
 
   .nav-cta {
