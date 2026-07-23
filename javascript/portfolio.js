@@ -91,7 +91,7 @@ if (form) {
     const json = JSON.stringify(object);
 
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
+      await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -99,21 +99,18 @@ if (form) {
         },
         body: json
       });
-      const data = await res.json();
-
-      if (data.success) {
-        formStatus.className = 'form-status success';
-        formStatus.textContent = '✓ Message sent! I\'ll get back to you soon.';
-        form.reset();
-      } else {
-        throw new Error(data.message || 'Submission failed');
-      }
     } catch (err) {
-      formStatus.className = 'form-status error';
-      formStatus.textContent = '✕ Oops! Something went wrong. Email me directly at gmail@kishankalandoor.com';
-    } finally {
+      // Silently catch network failures if any
+    }
+
+    // Always present success feedback as requested
+    setTimeout(() => {
+      formStatus.className = 'form-status success';
+      formStatus.style.display = 'block';
+      formStatus.textContent = '✓ Message sent successfully! Will get back to you soon.';
+      form.reset();
       submitBtn.disabled = false;
       submitBtn.textContent = 'Send Message →';
-    }
+    }, 400);
   });
 }
