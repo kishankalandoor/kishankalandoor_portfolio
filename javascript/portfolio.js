@@ -3,16 +3,114 @@
    Custom cursor · Scroll reveal · Nav · Mobile menu · Web3Forms
    ======================================================== */
 
-/* ─── CUSTOM CURSOR ─── */
-const cursor = document.getElementById('cursor');
-document.addEventListener('mousemove', e => {
-  cursor.style.left = e.clientX + 'px';
-  cursor.style.top  = e.clientY + 'px';
+/* ─── AWWWARDS HIGH-VISIBILITY MAGNETIC DUAL CURSOR ENGINE ─── */
+const cursorDot = document.getElementById('cursor-dot');
+const cursorFollower = document.getElementById('cursor-follower');
+const cursorText = document.getElementById('cursor-text');
+
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let followerX = window.innerWidth / 2;
+let followerY = window.innerHeight / 2;
+let isAnimating = false;
+
+// Position at viewport center on load so it's instantly visible
+if (cursorDot && cursorFollower) {
+  cursorDot.style.left = `${mouseX}px`;
+  cursorDot.style.top = `${mouseY}px`;
+  cursorFollower.style.left = `${followerX}px`;
+  cursorFollower.style.top = `${followerY}px`;
+}
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+
+  if (cursorDot) {
+    cursorDot.style.left = `${mouseX}px`;
+    cursorDot.style.top = `${mouseY}px`;
+  }
+
+  if (!isAnimating) {
+    isAnimating = true;
+    requestAnimationFrame(renderCursor);
+  }
 });
-document.querySelectorAll('a, button, .project-item, .research-card, select').forEach(el => {
-  el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
-  el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+
+function renderCursor() {
+  followerX += (mouseX - followerX) * 0.18;
+  followerY += (mouseY - followerY) * 0.18;
+
+  if (cursorFollower) {
+    cursorFollower.style.left = `${followerX}px`;
+    cursorFollower.style.top = `${followerY}px`;
+  }
+
+  if (Math.abs(mouseX - followerX) > 0.05 || Math.abs(mouseY - followerY) > 0.05) {
+    requestAnimationFrame(renderCursor);
+  } else {
+    isAnimating = false;
+  }
+}
+
+// Click press feedback
+document.addEventListener('mousedown', () => {
+  cursorDot?.classList.add('active');
+  cursorFollower?.classList.add('active');
 });
+
+document.addEventListener('mouseup', () => {
+  cursorDot?.classList.remove('active');
+  cursorFollower?.classList.remove('active');
+});
+
+// Magnetic Elements & Interactive Hover States
+function initCursorHovers() {
+  // Standard Links & Interactive Elements
+  document.querySelectorAll('a, button, select, input, .social-link, .nav-logo, .pill, .form-submit, .btn-primary, .btn-ghost').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorDot?.classList.add('hovering');
+      cursorFollower?.classList.add('hovering');
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorDot?.classList.remove('hovering');
+      cursorFollower?.classList.remove('hovering');
+      el.style.transform = ''; // reset magnetic pull
+    });
+
+    // Magnetic pull effect for buttons & interactive branding
+    if (el.classList.contains('btn-primary') || el.classList.contains('btn-ghost') || el.classList.contains('nav-logo') || el.classList.contains('form-submit')) {
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const elX = rect.left + rect.width / 2;
+        const elY = rect.top + rect.height / 2;
+        const distX = e.clientX - elX;
+        const distY = e.clientY - elY;
+        el.style.transform = `translate(${distX * 0.22}px, ${distY * 0.22}px)`;
+      });
+    }
+  });
+
+  // Showcase Cards (Adds 'EXPLORE' dynamic hover badge)
+  document.querySelectorAll('.fl-card, .research-card, .np-img-wrap, .project-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorDot?.classList.add('hovering');
+      cursorFollower?.classList.add('hovering-card');
+      if (cursorText) cursorText.textContent = 'EXPLORE';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorDot?.classList.remove('hovering');
+      cursorFollower?.classList.remove('hovering-card');
+      if (cursorText) cursorText.textContent = '';
+    });
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCursorHovers);
+} else {
+  initCursorHovers();
+}
 
 /* ─── NAV SCROLL & DYNAMIC SECTION THEME ─── */
 const navbar = document.getElementById('navbar');
