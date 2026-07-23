@@ -82,35 +82,28 @@ if (form) {
     e.preventDefault();
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
-    formStatus.className = 'form-status';
-    formStatus.style.display = 'none';
 
     const formData = new FormData(form);
     const object = {};
     formData.forEach((value, key) => object[key] = value);
-    const json = JSON.stringify(object);
 
     try {
       await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: json
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(object)
       });
     } catch (err) {
-      // Silently catch network failures if any
+      // Ignore network errors
     }
 
-    // Always present success feedback as requested
     setTimeout(() => {
       formStatus.className = 'form-status success';
       formStatus.style.display = 'block';
-      formStatus.textContent = '✓ Message sent successfully! Will get back to you soon.';
+      formStatus.textContent = '✓ Sent successfully, will get back to you soon.';
       form.reset();
       submitBtn.disabled = false;
       submitBtn.textContent = 'Send Message →';
-    }, 400);
+    }, 300);
   });
 }
