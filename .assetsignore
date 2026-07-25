@@ -1,0 +1,14 @@
+# Ignore git internals — these are not web assets
+.git/
+.git/**
+
+# Ignore macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Ignore source Word documents
+*.docx
+
+# Ignore build/cache artifacts
+node_modules/
+*.log
