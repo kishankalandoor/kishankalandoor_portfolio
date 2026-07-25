@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Primary SEO -->
+  <title>Docker Compose &amp; Nginx Reverse Proxy Architecture Guide — The Engineer Gazette</title>
+  <meta name="description"
+    content="Complete operational guide for orchestrating a React Vite frontend, Node.js backend, MySQL, Redis, and Nginx reverse proxy using Docker Compose and dual network isolation." />
+  <meta name="author" content="Kishan Kalandoor" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+
+  <style>
+    /* ─── NEWSPAPER THEME CUSTOM EXTENSIONS FOR DOCKERDEMO GAZETTE ─── */
+    .sq-page {
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 5.5rem;
+      min-height: 100vh;
+    }
+
+    .np-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+    }
+
+    .np-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    .np-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .np-back-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateX(-3px);
+    }
+
+    .np-edition-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--white);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* Masthead Header */
+    .np-header {
+      text-align: center;
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.8rem 1rem;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .np-date-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.15);
+    }
+
+    .np-masthead {
+      font-family: var(--ff-serif);
+      font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .np-masthead em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .np-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.8rem;
+    }
+
+    /* Grid Layout */
+    .np-main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .np-col-left {
+      border-right: 1px solid var(--ink);
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    .np-col-center {
+      border-right: 1px solid var(--ink);
+      padding: 2.2rem 2.2rem;
+    }
+
+    .np-col-right {
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    /* Section Components */
+    .np-section-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .np-section-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.3;
+    }
+
+    .np-article-title {
+      font-family: var(--ff-serif);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .np-article-title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .np-lead-deck {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #333;
+      font-weight: 400;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px dashed var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .np-byline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Paragraphs & Text */
+    .np-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #222;
+      margin-bottom: 1.2rem;
+    }
+
+    .np-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .np-step-heading {
+      font-family: var(--ff-serif);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .np-step-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--ff-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .np-subheading {
+      font-family: var(--ff-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    /* Pull Quotes & Callouts */
+    .np-pull-quote {
+      font-family: var(--ff-serif);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 1.2rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .np-callout {
+      border: 1px solid var(--ink);
+      background: #fffdf9;
+      padding: 1.2rem 1.4rem;
+      margin: 1.8rem 0;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .np-callout-title {
+      font-family: var(--ff-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Code Blocks */
+    .np-code-block {
+      background: #0f1419;
+      color: #e6edf3;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin: 1.4rem 0 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .np-code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      font-family: var(--ff-sans);
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .np-code-copy {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.65rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .np-code-copy:hover {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+
+    .np-code-block pre {
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Newspaper Figures & Images */
+    .np-figure {
+      margin: 2rem 0;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0.7rem;
+      box-shadow: 4px 4px 0px rgba(10,10,10,0.8);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .np-figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px var(--accent);
+    }
+
+    .np-img-box {
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .np-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .np-img-box:hover img {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
+
+    .np-fig-caption {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-fig-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* Sidebar Components */
+    .np-toc {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .np-toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .np-toc a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .np-toc a:hover {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(200, 55, 45, 0.05);
+      padding-left: 0.9rem;
+    }
+
+    .np-stat-box {
+      text-align: center;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      margin-bottom: 1.2rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .np-stat-num {
+      font-family: var(--ff-serif);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .np-stat-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.3rem;
+    }
+
+    .np-quick-cmd {
+      background: #0f1419;
+      color: #70a5fd;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+
+    /* Modal / Lightbox for Images */
+    .np-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .np-lightbox.active {
+      display: flex;
+    }
+
+    .np-lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border: 2px solid var(--white);
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      border-radius: 4px;
+    }
+
+    .np-lightbox-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 2rem;
+      color: var(--white);
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: background 0.2s ease;
+    }
+
+    .np-lightbox-close:hover {
+      background: var(--accent);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .np-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .np-col-left, .np-col-center, .np-col-right {
+        border-right: none;
+        border-bottom: 1px solid var(--ink);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom Sword Cursor Follower -->
+  <div id="cursor-follower"><span id="cursor-text">View</span></div>
+
+  <!-- FLOATING NAVIGATION BAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo" aria-label="Kishan Kalandoor Home">
+      <img src="./logo-transparent.png" alt="Kishan Kalandoor Logo" class="nav-logo-img" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#newspaper">← Portfolio</a></li>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#frontend-dockerfile">Frontend Dockerfile</a></li>
+      <li><a href="#docker-compose">Base Compose</a></li>
+      <li><a href="#nginx-proxy">Nginx Reverse Proxy</a></li>
+      <li><a href="#multi-stage">Multi-Stage Build</a></li>
+      <li><a href="#verification">Verification</a></li>
+    </ul>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu" id="mobile-menu">
+    <img src="./logo-white.png" alt="KK" class="mm-logo" />
+    <a href="index.html" class="mm-link">← Portfolio Home</a>
+    <a href="#overview" class="mm-link">Overview</a>
+    <a href="#frontend-dockerfile" class="mm-link">Frontend Dockerfile</a>
+    <a href="#docker-compose" class="mm-link">Base Compose</a>
+    <a href="#nginx-proxy" class="mm-link">Nginx Reverse Proxy</a>
+    <a href="#multi-stage" class="mm-link">Multi-Stage Build</a>
+    <a href="#verification" class="mm-link">Verification</a>
+  </div>
+
+  <!-- MAIN NEWSPAPER CONTENT CONTAINER -->
+  <div class="sq-page">
+    <div class="np-container">
+
+      <!-- Top Utility Bar -->
+      <div class="np-back-bar">
+        <a href="index.html" class="np-back-btn">← Back to Main Portfolio</a>
+        <span class="np-edition-badge">DevOps Architecture · Volume IV</span>
+      </div>
+
+      <!-- NEWSPAPER MASTHEAD HEADER -->
+      <header class="np-header">
+        <div class="np-date-line">
+          <span>Est. 2026 · Container Orchestration Edition</span>
+          <span>kishankalandoor.com</span>
+          <span>India · Docker Gazette</span>
+        </div>
+        <h1 class="np-masthead">The <em>Docker</em> Gazette</h1>
+        <p class="np-sub">Complete Operational Manual: React Vite, Node.js Backend, MySQL, Redis &amp; Nginx Reverse Proxy</p>
+      </header>
+
+      <!-- THREE-COLUMN NEWSPAPER GRID -->
+      <div class="np-main-grid">
+
+        <!-- LEFT COLUMN: Executive Summary, TOC & Stats -->
+        <aside class="np-col-left">
+          <div class="np-section-tag">At A Glance</div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">5</div>
+            <div class="np-stat-label">Microservices Linked</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">80 / 3000</div>
+            <div class="np-stat-label">HTTP &amp; API Ports</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">2</div>
+            <div class="np-stat-label">Isolated Networks</div>
+          </div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Table of Contents</div>
+          <ul class="np-toc">
+            <li><a href="#overview">1. Full-Stack Architecture</a></li>
+            <li><a href="#frontend-dockerfile">2. Frontend Dockerfile &amp; Build Context</a></li>
+            <li><a href="#docker-compose">3. Base Docker Compose Manifest</a></li>
+            <li><a href="#nginx-proxy">4. Nginx Reverse Proxy &amp; Dual Networks</a></li>
+            <li><a href="#multi-stage">5. Production Multi-Stage Nginx Build</a></li>
+            <li><a href="#verification">6. Execution &amp; Healthcheck Verification</a></li>
+          </ul>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Core Tech Stack</div>
+          <p class="np-body" style="font-size: 0.78rem; line-height: 1.5;">
+            <strong>React + Vite</strong><br />
+            <strong>Node.js v20 (Express)</strong><br />
+            <strong>MySQL 8.4 (Healthcheck)</strong><br />
+            <strong>Redis 7-Alpine</strong><br />
+            <strong>Nginx Reverse Proxy</strong><br />
+            <strong>Docker Compose</strong>
+          </p>
+        </aside>
+
+
+        <!-- CENTER COLUMN: Main Editorial Content & Step-by-Step Guide -->
+        <main class="np-col-center">
+
+          <!-- COVER STORY HEADLINE -->
+          <article id="overview">
+            <div class="np-section-tag">Cover Story · Microservices Architecture</div>
+            <h2 class="np-article-title">Orchestrating Full-Stack Applications — <em>Docker Compose</em> &amp; Nginx Reverse Proxy</h2>
+            
+            <p class="np-lead-deck">
+              Modern full-stack web applications require secure, scalable, and isolated container orchestration. 
+              This manual demonstrates provisioning a complete <strong>Student Portal architecture</strong> featuring a React Vite frontend, Node.js backend API, MySQL 8.4 database, Redis cache, and Nginx reverse proxy routing across isolated bridge networks.
+            </p>
+
+            <div class="np-byline">
+              <span>By Kishan Kalandoor</span>
+              <span>DevOps &amp; Cloud Infrastructure Manual</span>
+            </div>
+
+            <div class="np-pull-quote">
+              "Incoming requests → Reverse Proxy → Frontend &amp; API requests → Backend"
+            </div>
+          </article>
+
+
+          <!-- STEP 1: FRONTEND DOCKERFILE & BUILD CONTEXT -->
+          <section id="frontend-dockerfile">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 1</span> Frontend Dockerfile &amp; Build Context Fix</h3>
+            <p class="np-body">
+              When configuring the React Vite frontend Dockerfile, ensure build context paths match whether you build directly from root or from within <code>./frontend</code>.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>frontend/Dockerfile (Development Mode)</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>FROM node:20-alpine
+
+WORKDIR /app
+
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 80
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "80"]</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 2: DOCKER COMPOSE BASE -->
+          <section id="docker-compose">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 2</span> Base Docker Compose Manifest</h3>
+            <p class="np-body">
+              Define microservice containers for MySQL database (<code>healthcheck</code> with <code>mysqladmin ping</code>), Redis caching store, Node.js backend service, and React Vite frontend.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image1.png')">
+                <img src="./images/dockerdemo/image1.png" alt="Step 2: Docker Build Output 1" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Container Build &amp; Image Pull Telemetry</span>
+                <span class="np-fig-badge">Fig. 1</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image2.png')">
+                <img src="./images/dockerdemo/image2.png" alt="Step 2: Docker Build Output 2" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Image Layer Caching &amp; Package Installation</span>
+                <span class="np-fig-badge">Fig. 2</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image3.png')">
+                <img src="./images/dockerdemo/image3.png" alt="Step 2: Docker Compose Up Execution" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Compose Container Creation &amp; Network Binding</span>
+                <span class="np-fig-badge">Fig. 3</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image4.png')">
+                <img src="./images/dockerdemo/image4.png" alt="Step 2: Container Logs Verification" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Backend API &amp; Redis Connection Log Verification</span>
+                <span class="np-fig-badge">Fig. 4</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 3: NGINX REVERSE PROXY & NETWORK ISOLATION -->
+          <section id="nginx-proxy">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 3</span> Nginx Reverse Proxy &amp; Dual Network Isolation</h3>
+            <p class="np-body">
+              To secure the deployment, isolate application services inside an internal <code>app</code> network, while exposing only the Nginx reverse proxy on the public <code>proxy</code> network.
+            </p>
+
+            <div class="np-callout">
+              <div class="np-callout-title">🔒 Traffic Routing Rules</div>
+              <p class="np-body" style="margin-bottom:0;">
+                • <code>/api/</code> → Reverse Proxy passes to <code>http://backend:3000</code><br />
+                • <code>/</code> → Reverse Proxy passes to <code>http://frontend:80</code>
+              </p>
+            </div>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>docker-compose.yml — Dual Network &amp; Nginx Setup</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>services:
+  reverse-proxy:
+    image: nginx:alpine
+    container_name: studentportal-reverse-proxy
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - "80:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /etc/nginx/conf.d/default.conf &lt;&lt;'EOF'
+        server {
+          listen 80;
+          location /api/ { proxy_pass http://backend:3000; }
+          location / { proxy_pass http://frontend:80; }
+        }
+        EOF
+        nginx -g 'daemon off;'
+    networks:
+      - proxy
+      - app
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    container_name: studentportal-db
+    environment:
+      MYSQL_ROOT_PASSWORD: studentportal
+      MYSQL_DATABASE: student_db
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pstudentportal"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app
+
+  redis:
+    image: redis:7-alpine
+    container_name: studentportal-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: studentportal-backend
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: studentportal
+      DB_NAME: student_db
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: studentportal-frontend
+    environment:
+      VITE_API_URL: /api
+    depends_on:
+      - backend
+    networks:
+      - app
+    restart: unless-stopped
+
+volumes:
+  db_data:
+
+networks:
+  proxy:
+  app:</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 4: PRODUCTION MULTI-STAGE NGINX BUILD -->
+          <section id="multi-stage">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 4</span> Multi-Stage Dockerfile for React + Nginx</h3>
+            <p class="np-body">
+              Optimize frontend build artifacts by compiling static HTML/JS/CSS assets with Node.js in Stage 1, then serving them directly with Nginx Alpine in Stage 2.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>frontend/Dockerfile — Multi-Stage Build</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code># Stage 1: Build static assets
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+# Stage 2: Serve with Nginx
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+RUN cat > /etc/nginx/conf.d/default.conf &lt;&lt;'EOF'
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location / {
+    try_files $uri /index.html;
+  }
+}
+EOF
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 5: VERIFICATION & SCREENSHOT GALLERY -->
+          <section id="verification">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 5</span> Execution &amp; Reverse Proxy Verification</h3>
+            <p class="np-body">
+              Execute <code>sudo docker-compose up -d</code> to launch the full container stack. Below are terminal execution traces and live browser verification screenshots:
+            </p>
+
+            <!-- Figures 5 to 11 -->
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image5.png')">
+                <img src="./images/dockerdemo/image5.png" alt="Figure 5: Nginx Proxy Configuration" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Nginx Reverse Proxy Configuration &amp; Network Bindings</span>
+                <span class="np-fig-badge">Fig. 5</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image6.png')">
+                <img src="./images/dockerdemo/image6.png" alt="Figure 6: Docker Network Bridge Inspection" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Network Bridge Inspection (app &amp; proxy networks)</span>
+                <span class="np-fig-badge">Fig. 6</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image7.png')">
+                <img src="./images/dockerdemo/image7.png" alt="Figure 7: Full Stack Container Startup" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Compose Stack Launch (docker-compose up -d)</span>
+                <span class="np-fig-badge">Fig. 7</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image8.png')">
+                <img src="./images/dockerdemo/image8.png" alt="Figure 8: Healthcheck Status Verification" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Healthcheck Status Verification (MySQL &amp; Redis Healthy)</span>
+                <span class="np-fig-badge">Fig. 8</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image9.png')">
+                <img src="./images/dockerdemo/image9.png" alt="Figure 9: Student Portal Web Interface" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Student Portal Web Application Dashboard</span>
+                <span class="np-fig-badge">Fig. 9</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image10.png')">
+                <img src="./images/dockerdemo/image10.png" alt="Figure 10: API Endpoint Reverse Proxy Response" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>API Endpoint Response via Reverse Proxy (/api/)</span>
+                <span class="np-fig-badge">Fig. 10</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/dockerdemo/image11.png')">
+                <img src="./images/dockerdemo/image11.png" alt="Figure 11: Final Functional Application Output" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Final Operational Student Portal Application Verification</span>
+                <span class="np-fig-badge">Fig. 11</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-callout" style="border-color: #2da44e; background: #f6fef9; box-shadow: 4px 4px 0 #2da44e;">
+              <div class="np-callout-title" style="color: #2da44e;">✅ Container Orchestration Functional</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>Output is fully functional!</strong> The Nginx reverse proxy routes incoming user requests seamlessly to the React Vite frontend and Node.js backend microservices with active database and redis caching.
+              </p>
+            </div>
+          </section>
+
+        </main>
+
+
+        <!-- RIGHT COLUMN: Quick Cheat Sheet & Reference -->
+        <aside class="np-col-right">
+          <div class="np-section-tag">Quick Reference</div>
+
+          <div class="np-subheading" style="margin-top:0;">Essential Commands</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Start All Containers:</strong></p>
+          <div class="np-quick-cmd">sudo docker-compose up -d</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Rebuild &amp; Start:</strong></p>
+          <div class="np-quick-cmd">sudo docker-compose up -d --build</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Inspect Running Services:</strong></p>
+          <div class="np-quick-cmd">sudo docker-compose ps</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>View Nginx Proxy Logs:</strong></p>
+          <div class="np-quick-cmd">sudo docker logs studentportal-reverse-proxy --tail 50</div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Pre-Flight Checklist</div>
+          <ul class="np-body" style="font-size: 0.78rem; padding-left: 1rem; line-height: 1.6;">
+            <li>MySQL Healthcheck <code>mysqladmin ping</code> configured</li>
+            <li>Redis Healthcheck <code>redis-cli ping</code> configured</li>
+            <li>Dual networks <code>proxy</code> &amp; <code>app</code> defined</li>
+            <li>Nginx proxy location <code>/api/</code> mapped</li>
+            <li>Vite production build served via Nginx</li>
+          </ul>
+
+          <div class="np-stat-box" style="margin-top: 2.5rem; background: var(--paper);">
+            <div class="np-stat-label">Published By</div>
+            <div class="np-small-head" style="margin: 0.4rem 0;">Kishan Kalandoor</div>
+            <p class="np-body" style="font-size: 0.7rem; margin: 0;">Software Engineer &amp; Researcher</p>
+          </div>
+        </aside>
+
+      </div> <!-- END THREE-COLUMN GRID -->
+
+    </div> <!-- END CONTAINER -->
+  </div>
+
+
+  <!-- LIGHTBOX MODAL FOR ENLARGING IMAGES -->
+  <div class="np-lightbox" id="np-lightbox" onclick="closeLightbox()">
+    <span class="np-lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="np-lightbox-img" id="np-lightbox-img" src="" alt="Enlarged Screenshot" />
+  </div>
+
+
+  <!-- SCRIPT FOR LIGHTBOX & COPY COMMANDS -->
+  <script>
+    function openLightbox(src) {
+      const lightbox = document.getElementById('np-lightbox');
+      const img = document.getElementById('np-lightbox-img');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('np-lightbox');
+      lightbox.classList.remove('active');
+    }
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const codeText = pre.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#2da44e';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="./javascript/portfolio.js" defer></script>
+</body>
+
+</html>

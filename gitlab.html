@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Primary SEO -->
+  <title>GitLab CI/CD Pipelines, Runners &amp; AWS EC2 Deployment Guide — The Engineer Gazette</title>
+  <meta name="description"
+    content="Complete operational manual for building GitLab CI/CD pipelines, Docker-in-Docker builds, custom GitLab Runners, and automated SSH deployment to AWS EC2." />
+  <meta name="author" content="Kishan Kalandoor" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+
+  <style>
+    /* ─── NEWSPAPER THEME CUSTOM EXTENSIONS FOR GITLAB GAZETTE ─── */
+    .sq-page {
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 5.5rem;
+      min-height: 100vh;
+    }
+
+    .np-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+    }
+
+    .np-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    .np-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .np-back-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateX(-3px);
+    }
+
+    .np-edition-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--white);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* Masthead Header */
+    .np-header {
+      text-align: center;
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.8rem 1rem;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .np-date-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.15);
+    }
+
+    .np-masthead {
+      font-family: var(--ff-serif);
+      font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .np-masthead em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .np-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.8rem;
+    }
+
+    /* Grid Layout */
+    .np-main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .np-col-left {
+      border-right: 1px solid var(--ink);
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    .np-col-center {
+      border-right: 1px solid var(--ink);
+      padding: 2.2rem 2.2rem;
+    }
+
+    .np-col-right {
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    /* Section Components */
+    .np-section-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .np-section-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.3;
+    }
+
+    .np-article-title {
+      font-family: var(--ff-serif);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .np-article-title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .np-lead-deck {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #333;
+      font-weight: 400;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px dashed var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .np-byline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Paragraphs & Text */
+    .np-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #222;
+      margin-bottom: 1.2rem;
+    }
+
+    .np-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .np-step-heading {
+      font-family: var(--ff-serif);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .np-step-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--ff-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .np-subheading {
+      font-family: var(--ff-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    /* Pull Quotes & Callouts */
+    .np-pull-quote {
+      font-family: var(--ff-serif);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 1.2rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .np-callout {
+      border: 1px solid var(--ink);
+      background: #fffdf9;
+      padding: 1.2rem 1.4rem;
+      margin: 1.8rem 0;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .np-callout-title {
+      font-family: var(--ff-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Code Blocks */
+    .np-code-block {
+      background: #0f1419;
+      color: #e6edf3;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin: 1.4rem 0 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .np-code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      font-family: var(--ff-sans);
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .np-code-copy {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.65rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .np-code-copy:hover {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+
+    .np-code-block pre {
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Newspaper Figures & Images */
+    .np-figure {
+      margin: 2rem 0;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0.7rem;
+      box-shadow: 4px 4px 0px rgba(10,10,10,0.8);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .np-figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px var(--accent);
+    }
+
+    .np-img-box {
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .np-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .np-img-box:hover img {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
+
+    .np-fig-caption {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-fig-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* Sidebar Components */
+    .np-toc {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .np-toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .np-toc a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .np-toc a:hover {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(200, 55, 45, 0.05);
+      padding-left: 0.9rem;
+    }
+
+    .np-stat-box {
+      text-align: center;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      margin-bottom: 1.2rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .np-stat-num {
+      font-family: var(--ff-serif);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .np-stat-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.3rem;
+    }
+
+    .np-quick-cmd {
+      background: #0f1419;
+      color: #70a5fd;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+
+    /* Modal / Lightbox for Images */
+    .np-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .np-lightbox.active {
+      display: flex;
+    }
+
+    .np-lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border: 2px solid var(--white);
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      border-radius: 4px;
+    }
+
+    .np-lightbox-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 2rem;
+      color: var(--white);
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: background 0.2s ease;
+    }
+
+    .np-lightbox-close:hover {
+      background: var(--accent);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .np-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .np-col-left, .np-col-center, .np-col-right {
+        border-right: none;
+        border-bottom: 1px solid var(--ink);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom Sword Cursor Follower -->
+  <div id="cursor-follower"><span id="cursor-text">View</span></div>
+
+  <!-- FLOATING NAVIGATION BAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo" aria-label="Kishan Kalandoor Home">
+      <img src="./logo-transparent.png" alt="Kishan Kalandoor Logo" class="nav-logo-img" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#newspaper">← Portfolio</a></li>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#dockerfile-fix">Dockerfile Fix</a></li>
+      <li><a href="#ci-pipeline">.gitlab-ci.yml</a></li>
+      <li><a href="#dind-build">DinD Image Build</a></li>
+      <li><a href="#ec2-deploy">Automated EC2 Deploy</a></li>
+      <li><a href="#runner-config">GitLab Runner</a></li>
+    </ul>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu" id="mobile-menu">
+    <img src="./logo-white.png" alt="KK" class="mm-logo" />
+    <a href="index.html" class="mm-link">← Portfolio Home</a>
+    <a href="#overview" class="mm-link">Overview</a>
+    <a href="#dockerfile-fix" class="mm-link">Dockerfile Fix</a>
+    <a href="#ci-pipeline" class="mm-link">.gitlab-ci.yml</a>
+    <a href="#dind-build" class="mm-link">DinD Image Build</a>
+    <a href="#ec2-deploy" class="mm-link">Automated EC2 Deploy</a>
+    <a href="#runner-config" class="mm-link">GitLab Runner</a>
+  </div>
+
+  <!-- MAIN NEWSPAPER CONTENT CONTAINER -->
+  <div class="sq-page">
+    <div class="np-container">
+
+      <!-- Top Utility Bar -->
+      <div class="np-back-bar">
+        <a href="index.html" class="np-back-btn">← Back to Main Portfolio</a>
+        <span class="np-edition-badge">CI/CD Pipeline Gazette · Volume IV</span>
+      </div>
+
+      <!-- NEWSPAPER MASTHEAD HEADER -->
+      <header class="np-header">
+        <div class="np-date-line">
+          <span>Est. 2026 · CI/CD Automation Edition</span>
+          <span>kishankalandoor.com</span>
+          <span>India · GitLab Gazette</span>
+        </div>
+        <h1 class="np-masthead">The <em>GitLab</em> Gazette</h1>
+        <p class="np-sub">Complete Operational Manual: GitLab CI/CD Pipelines, Docker-in-Docker, Custom Runners &amp; AWS EC2 Deployment</p>
+      </header>
+
+      <!-- THREE-COLUMN NEWSPAPER GRID -->
+      <div class="np-main-grid">
+
+        <!-- LEFT COLUMN: Executive Summary, TOC & Stats -->
+        <aside class="np-col-left">
+          <div class="np-section-tag">At A Glance</div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">3</div>
+            <div class="np-stat-label">Pipeline Stages (Test, Build, Deploy)</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">DinD</div>
+            <div class="np-stat-label">Docker-in-Docker Engine</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">100%</div>
+            <div class="np-stat-label">Automated SSH EC2 Deploy</div>
+          </div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Table of Contents</div>
+          <ul class="np-toc">
+            <li><a href="#overview">1. Pipeline Architecture</a></li>
+            <li><a href="#dockerfile-fix">2. Microservice Dockerfile &amp; Fixes</a></li>
+            <li><a href="#ci-pipeline">3. Multi-Stage .gitlab-ci.yml</a></li>
+            <li><a href="#dind-build">4. Docker-in-Docker Image Registry</a></li>
+            <li><a href="#ec2-deploy">5. Automated SSH EC2 Deployment</a></li>
+            <li><a href="#runner-config">6. GitLab Runner Setup &amp; Verification</a></li>
+          </ul>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Core Tech Stack</div>
+          <p class="np-body" style="font-size: 0.78rem; line-height: 1.5;">
+            <strong>GitLab CI/CD</strong><br />
+            <strong>GitLab Runner</strong><br />
+            <strong>Docker &amp; DinD (27-dind)</strong><br />
+            <strong>Python 3.9 / Pytest</strong><br />
+            <strong>OpenSSH / Rsync</strong><br />
+            <strong>AWS EC2 Ubuntu Server</strong>
+          </p>
+        </aside>
+
+
+        <!-- CENTER COLUMN: Main Editorial Content & Step-by-Step Guide -->
+        <main class="np-col-center">
+
+          <!-- COVER STORY HEADLINE -->
+          <article id="overview">
+            <div class="np-section-tag">Cover Story · Continuous Integration &amp; Deployment</div>
+            <h2 class="np-article-title">Automating Enterprise Delivery — <em>GitLab CI/CD</em> Pipelines &amp; EC2 Deployment</h2>
+            
+            <p class="np-lead-deck">
+              Modern DevOps engineering relies on zero-downtime, fully automated CI/CD pipelines. 
+              This manual covers configuring a production-grade <strong>GitLab CI/CD workflow</strong>: unit testing Python/Flask microservices with Pytest, building container images with Docker-in-Docker (DinD), pushing to GitLab Container Registry, and deploying via automated SSH and Rsync to AWS EC2 servers.
+            </p>
+
+            <div class="np-byline">
+              <span>By Kishan Kalandoor</span>
+              <span>DevOps &amp; Cloud Infrastructure Manual</span>
+            </div>
+
+            <div class="np-pull-quote">
+              "Commit Code → Pytest Runs → DinD Builds Image → Automated SSH Deploys to EC2"
+            </div>
+          </article>
+
+
+          <!-- STEP 1: DOCKERFILE TROUBLESHOOTING & FIXES -->
+          <section id="dockerfile-fix">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 1</span> Microservice Containerization &amp; Dependency Fixes</h3>
+            <p class="np-body">
+              During containerization of Python Flask services, missing system libraries like <code>build-essential</code> or missing package versions (e.g. <code>Werkzeug</code>, <code>Jinja2</code>, <code>itsdangerous</code>, <code>click</code>, <code>MarkupSafe</code>) can cause container crashes.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>build/Dockerfile — Fixed Container Specification</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>FROM python:3.9-slim-bookworm
+
+WORKDIR /app
+
+# Install native C compile dependencies
+RUN apt-get update \
+  &amp;&amp; apt-get install -y --no-install-recommends build-essential linux-libc-dev \
+  &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+COPY src/requirements.txt .
+
+# Install Python requirements and explicit version pins
+RUN pip install --no-cache-dir -r requirements.txt \
+  &amp;&amp; pip install --no-cache-dir \
+     "Werkzeug==1.0.1" \
+     "Jinja2==2.11.3" \
+     "itsdangerous==1.1.0" \
+     "click==7.1.2" \
+     "MarkupSafe==2.0.1"
+
+COPY src/run.py ./
+COPY src/app ./app
+
+EXPOSE 5000
+
+CMD ["gunicorn", "-b", "0.0.0.0:5000", "run:app"]</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 2: MULTI-STAGE GITLAB-CI.YML -->
+          <section id="ci-pipeline">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 2</span> Multi-Stage .gitlab-ci.yml Pipeline Definition</h3>
+            <p class="np-body">
+              Define pipeline stages: <code>test</code>, <code>build</code>, and <code>deploy</code>. Notice the reserved keyword rules in GitLab CI (e.g., job names cannot be <code>image</code>, <code>services</code>, <code>stages</code>, <code>cache</code>, <code>before_script</code>, or <code>after_script</code>).
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>.gitlab-ci.yml — Complete Pipeline Specification</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  IMAGE_NAME: $CI_REGISTRY_IMAGE
+  IMAGE_TAG: latest
+  EC2_APP_PATH: /home/ubuntu/python-demoapp
+  APP_CONTAINER: python-demoapp
+  APP_IMAGE: python-demoapp:latest
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+# Template for SSH configuration to AWS EC2
+.ec2_ssh:
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - echo "$EC2_SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+# Stage 1: Automated Pytest Unit Testing
+run_tests:
+  stage: test
+  image: python:3.9-slim-bookworm
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends build-essential linux-libc-dev
+    - rm -rf /var/lib/apt/lists/*
+  script:
+    - python3 -m venv src/.venv
+    - . src/.venv/bin/activate
+    - pip install -Ur src/requirements.txt
+    - pip install -U "Werkzeug==1.0.1" "Jinja2==2.11.3" "itsdangerous==1.1.0" "click==7.1.2" "MarkupSafe==2.0.1"
+    - pytest -v src/app/tests</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 3: DOCKER-IN-DOCKER IMAGE BUILD -->
+          <section id="dind-build">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 3</span> Docker-in-Docker Image Building &amp; Push</h3>
+            <p class="np-body">
+              The <code>build_image</code> job utilizes <code>docker:27-dind</code> service to build and push container images directly to the GitLab Container Registry when committing to the <code>master</code> / <code>main</code> branch.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>.gitlab-ci.yml — Build &amp; Registry Job</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>build_image:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -f build/Dockerfile -t "$IMAGE_NAME:$IMAGE_TAG" .
+    - docker push "$IMAGE_NAME:$IMAGE_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 4: AUTOMATED EC2 DEPLOYMENT -->
+          <section id="ec2-deploy">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 4</span> Automated SSH &amp; Rsync Deployment to EC2</h3>
+            <p class="np-body">
+              The deployment stage connects to the AWS EC2 instance over SSH, synchronizes project files using <code>rsync</code>, and dynamically rebuilds and launches containers with <code>docker compose up -d --build</code>.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>.gitlab-ci.yml — Automated EC2 Deploy Job</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>deploy_ec2:
+  stage: deploy
+  image: alpine:3.20
+  extends: .ec2_ssh
+  script:
+    - rsync -az --delete --exclude '.git' --exclude 'src/.venv' ./ "$EC2_USER@$EC2_HOST:$EC2_APP_PATH/"
+    - |
+      ssh "$EC2_USER@$EC2_HOST" 'bash -se' &lt;&lt;EOF
+      set -e
+      cd "$EC2_APP_PATH"
+      if [ -f docker-compose.yml ] || [ -f compose.yml ]; then
+        if docker compose version &gt;/dev/null 2&gt;&amp;1; then
+          sudo docker compose down || true
+          sudo docker compose up -d --build
+        else
+          sudo docker-compose down || true
+          sudo docker-compose up -d --build
+        fi
+      else
+        sudo docker build -f build/Dockerfile -t "$APP_IMAGE" .
+        sudo docker rm -f "$APP_CONTAINER" || true
+        sudo docker run -d --name "$APP_CONTAINER" --restart unless-stopped -p 5000:5000 "$APP_IMAGE"
+      fi
+      if command -v docker &gt;/dev/null 2&gt;&amp;1; then
+        sudo docker ps --filter "name=$APP_CONTAINER"
+      fi
+      EOF
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
+  when: manual</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 5: RUNNER CONFIG & GALLERY -->
+          <section id="runner-config">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 5</span> GitLab Runner Execution &amp; Telemetry Gallery</h3>
+            <p class="np-body">
+              Start your self-hosted or dedicated GitLab Runner using <code>sudo gitlab-runner run</code>. Below are operational logs and pipeline execution traces:
+            </p>
+
+            <!-- Selected Figures from 40 extracted images -->
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/gitlab/image1.png')">
+                <img src="./images/gitlab/image1.png" alt="Figure 1: GitLab Pipeline Overview" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>GitLab Pipeline Dashboard &amp; Execution Status</span>
+                <span class="np-fig-badge">Fig. 1</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/gitlab/image5.png')">
+                <img src="./images/gitlab/image5.png" alt="Figure 2: GitLab CI/CD Variables Setup" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Configuring EC2_SSH_PRIVATE_KEY &amp; EC2_HOST Variables</span>
+                <span class="np-fig-badge">Fig. 2</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/gitlab/image11.png')">
+                <img src="./images/gitlab/image11.png" alt="Figure 3: Pytest Job Log Trace" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Pytest Execution Logs (5 Passed in 2.20s)</span>
+                <span class="np-fig-badge">Fig. 3</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/gitlab/image15.png')">
+                <img src="./images/gitlab/image15.png" alt="Figure 4: DinD Container Build Log" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker-in-Docker Image Registry Push Telemetry</span>
+                <span class="np-fig-badge">Fig. 4</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-callout" style="border-color: #2da44e; background: #f6fef9; box-shadow: 4px 4px 0 #2da44e;">
+              <div class="np-callout-title" style="color: #2da44e;">✅ Pipeline &amp; EC2 Deployment Verified</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>GitLab CI/CD is fully functional!</strong> The automated pipeline executes unit tests, builds container images with DinD, and deploys production workloads over SSH to AWS EC2.
+              </p>
+            </div>
+          </section>
+
+        </main>
+
+
+        <!-- RIGHT COLUMN: Quick Cheat Sheet & Reference -->
+        <aside class="np-col-right">
+          <div class="np-section-tag">Quick Reference</div>
+
+          <div class="np-subheading" style="margin-top:0;">Essential Commands</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Run GitLab Runner:</strong></p>
+          <div class="np-quick-cmd">sudo gitlab-runner run</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Install Runner Package:</strong></p>
+          <div class="np-quick-cmd">sudo apt install gitlab-runner</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Check Docker Version:</strong></p>
+          <div class="np-quick-cmd">sudo docker compose version</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Inspect Running App:</strong></p>
+          <div class="np-quick-cmd">sudo docker ps --filter "name=python-demoapp"</div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Pre-Flight Checklist</div>
+          <ul class="np-body" style="font-size: 0.78rem; padding-left: 1rem; line-height: 1.6;">
+            <li><code>EC2_SSH_PRIVATE_KEY</code> stored in CI/CD Variables</li>
+            <li><code>EC2_HOST</code> &amp; <code>EC2_USER</code> defined</li>
+            <li>DinD service <code>docker:27-dind</code> enabled</li>
+            <li>Reserved job keywords avoided</li>
+            <li>Rsync installed on deploy image</li>
+          </ul>
+
+          <div class="np-stat-box" style="margin-top: 2.5rem; background: var(--paper);">
+            <div class="np-stat-label">Published By</div>
+            <div class="np-small-head" style="margin: 0.4rem 0;">Kishan Kalandoor</div>
+            <p class="np-body" style="font-size: 0.7rem; margin: 0;">Software Engineer &amp; Researcher</p>
+          </div>
+        </aside>
+
+      </div> <!-- END THREE-COLUMN GRID -->
+
+    </div> <!-- END CONTAINER -->
+  </div>
+
+
+  <!-- LIGHTBOX MODAL FOR ENLARGING IMAGES -->
+  <div class="np-lightbox" id="np-lightbox" onclick="closeLightbox()">
+    <span class="np-lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="np-lightbox-img" id="np-lightbox-img" src="" alt="Enlarged Screenshot" />
+  </div>
+
+
+  <!-- SCRIPT FOR LIGHTBOX & COPY COMMANDS -->
+  <script>
+    function openLightbox(src) {
+      const lightbox = document.getElementById('np-lightbox');
+      const img = document.getElementById('np-lightbox-img');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('np-lightbox');
+      lightbox.classList.remove('active');
+    }
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const codeText = pre.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#2da44e';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="./javascript/portfolio.js" defer></script>
+</body>
+
+</html>

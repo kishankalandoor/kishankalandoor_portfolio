@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Primary SEO -->
+  <title>WireGuard VPN &amp; Secure Mesh Tunnel Guide — The Engineer Gazette</title>
+  <meta name="description"
+    content="Complete step-by-step guide for setting up WireGuard VPN encrypted tunnels, server &amp; peer keypairs, IP forwarding, and secure bastion node configuration." />
+  <meta name="author" content="Kishan Kalandoor" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+
+  <style>
+    /* ─── NEWSPAPER THEME CUSTOM EXTENSIONS FOR WIREGUARD GAZETTE ─── */
+    .sq-page {
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 5.5rem;
+      min-height: 100vh;
+    }
+
+    .np-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+    }
+
+    .np-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    .np-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .np-back-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateX(-3px);
+    }
+
+    .np-edition-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--white);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* Masthead Header */
+    .np-header {
+      text-align: center;
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.8rem 1rem;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .np-date-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.15);
+    }
+
+    .np-masthead {
+      font-family: var(--ff-serif);
+      font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .np-masthead em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .np-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.8rem;
+    }
+
+    /* Grid Layout */
+    .np-main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .np-col-left {
+      border-right: 1px solid var(--ink);
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    .np-col-center {
+      border-right: 1px solid var(--ink);
+      padding: 2.2rem 2.2rem;
+    }
+
+    .np-col-right {
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    /* Section Components */
+    .np-section-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .np-section-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.3;
+    }
+
+    .np-article-title {
+      font-family: var(--ff-serif);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .np-article-title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .np-lead-deck {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #333;
+      font-weight: 400;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px dashed var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .np-byline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Paragraphs & Text */
+    .np-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #222;
+      margin-bottom: 1.2rem;
+    }
+
+    .np-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .np-step-heading {
+      font-family: var(--ff-serif);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .np-step-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--ff-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .np-subheading {
+      font-family: var(--ff-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    /* Pull Quotes & Callouts */
+    .np-pull-quote {
+      font-family: var(--ff-serif);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 1.2rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .np-callout {
+      border: 1px solid var(--ink);
+      background: #fffdf9;
+      padding: 1.2rem 1.4rem;
+      margin: 1.8rem 0;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .np-callout-title {
+      font-family: var(--ff-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Code Blocks */
+    .np-code-block {
+      background: #0f1419;
+      color: #e6edf3;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin: 1.4rem 0 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .np-code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      font-family: var(--ff-sans);
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .np-code-copy {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.65rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .np-code-copy:hover {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+
+    .np-code-block pre {
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Newspaper Figures & Images */
+    .np-figure {
+      margin: 2rem 0;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0.7rem;
+      box-shadow: 4px 4px 0px rgba(10,10,10,0.8);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .np-figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px var(--accent);
+    }
+
+    .np-img-box {
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .np-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .np-img-box:hover img {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
+
+    .np-fig-caption {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-fig-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* Sidebar Components */
+    .np-toc {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .np-toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .np-toc a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .np-toc a:hover {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(200, 55, 45, 0.05);
+      padding-left: 0.9rem;
+    }
+
+    .np-stat-box {
+      text-align: center;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      margin-bottom: 1.2rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .np-stat-num {
+      font-family: var(--ff-serif);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .np-stat-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.3rem;
+    }
+
+    .np-quick-cmd {
+      background: #0f1419;
+      color: #70a5fd;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+
+    /* Modal / Lightbox for Images */
+    .np-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .np-lightbox.active {
+      display: flex;
+    }
+
+    .np-lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border: 2px solid var(--white);
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      border-radius: 4px;
+    }
+
+    .np-lightbox-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 2rem;
+      color: var(--white);
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: background 0.2s ease;
+    }
+
+    .np-lightbox-close:hover {
+      background: var(--accent);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .np-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .np-col-left, .np-col-center, .np-col-right {
+        border-right: none;
+        border-bottom: 1px solid var(--ink);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom Sword Cursor Follower -->
+  <div id="cursor-follower"><span id="cursor-text">View</span></div>
+
+  <!-- FLOATING NAVIGATION BAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo" aria-label="Kishan Kalandoor Home">
+      <img src="./logo-transparent.png" alt="Kishan Kalandoor Logo" class="nav-logo-img" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#newspaper">← Portfolio</a></li>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#server-config">Server Setup</a></li>
+      <li><a href="#client-config">Client Setup</a></li>
+      <li><a href="#control-commands">Service Control</a></li>
+      <li><a href="#verification">Verification</a></li>
+    </ul>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu" id="mobile-menu">
+    <img src="./logo-white.png" alt="KK" class="mm-logo" />
+    <a href="index.html" class="mm-link">← Portfolio Home</a>
+    <a href="#overview" class="mm-link">Overview</a>
+    <a href="#install" class="mm-link">Install</a>
+    <a href="#server-config" class="mm-link">Server Setup</a>
+    <a href="#client-config" class="mm-link">Client Setup</a>
+    <a href="#control-commands" class="mm-link">Service Control</a>
+    <a href="#verification" class="mm-link">Verification</a>
+  </div>
+
+  <!-- MAIN NEWSPAPER CONTENT CONTAINER -->
+  <div class="sq-page">
+    <div class="np-container">
+
+      <!-- Top Utility Bar -->
+      <div class="np-back-bar">
+        <a href="index.html" class="np-back-btn">← Back to Main Portfolio</a>
+        <span class="np-edition-badge">Networking Gazette · Volume IV</span>
+      </div>
+
+      <!-- NEWSPAPER MASTHEAD HEADER -->
+      <header class="np-header">
+        <div class="np-date-line">
+          <span>Est. 2026 · Secure Networking Edition</span>
+          <span>kishankalandoor.com</span>
+          <span>India · WireGuard Gazette</span>
+        </div>
+        <h1 class="np-masthead">The <em>WireGuard</em> Gazette</h1>
+        <p class="np-sub">Complete Operational Manual: Point-to-Point VPN Tunnels, Public/Private Key Encryption &amp; IP Forwarding</p>
+      </header>
+
+      <!-- THREE-COLUMN NEWSPAPER GRID -->
+      <div class="np-main-grid">
+
+        <!-- LEFT COLUMN: Executive Summary, TOC & Stats -->
+        <aside class="np-col-left">
+          <div class="np-section-tag">At A Glance</div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">51820</div>
+            <div class="np-stat-label">Default UDP Port</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">UDP</div>
+            <div class="np-stat-label">Fast Encrypted Protocol</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">10.0.0.x</div>
+            <div class="np-stat-label">Private Subnet Range</div>
+          </div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Table of Contents</div>
+          <ul class="np-toc">
+            <li><a href="#overview">1. What is WireGuard?</a></li>
+            <li><a href="#install">2. Installation &amp; Keys</a></li>
+            <li><a href="#server-config">3. Server Configuration (Instance A)</a></li>
+            <li><a href="#client-config">4. Client Configuration (Instance B)</a></li>
+            <li><a href="#control-commands">5. Service Control Commands</a></li>
+            <li><a href="#verification">6. Tunnel &amp; Ping Verification</a></li>
+          </ul>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Core Tech Stack</div>
+          <p class="np-body" style="font-size: 0.78rem; line-height: 1.5;">
+            <strong>WireGuard VPN</strong><br />
+            <strong>ChaCha20 / Poly1305 Crypto</strong><br />
+            <strong>Linux Kernel IP Forwarding</strong><br />
+            <strong>AWS EC2 Ubuntu Instances</strong><br />
+            <strong>wg-quick System Utility</strong>
+          </p>
+        </aside>
+
+
+        <!-- CENTER COLUMN: Main Editorial Content & Step-by-Step Guide -->
+        <main class="np-col-center">
+
+          <!-- COVER STORY HEADLINE -->
+          <article id="overview">
+            <div class="np-section-tag">Cover Story · Networking Architecture</div>
+            <h2 class="np-article-title">High-Speed Point-to-Point Encryption — <em>Architecting</em> WireGuard Mesh Tunnels</h2>
+            
+            <p class="np-lead-deck">
+              WireGuard is an extremely simple yet fast and modern VPN protocol that utilizes state-of-the-art cryptography. 
+              This manual guides you through provisioning encrypted tunnels between <strong>two Linux cloud instances</strong> (Bastion Server and Client node) using public key cryptography and <code>wg-quick</code> interface control.
+            </p>
+
+            <div class="np-byline">
+              <span>By Kishan Kalandoor</span>
+              <span>DevOps &amp; Cloud Infrastructure Manual</span>
+            </div>
+
+            <div class="np-pull-quote">
+              "wg genkey | tee privatekey | wg pubkey &gt; publickey"
+            </div>
+          </article>
+
+
+          <!-- STEP 1: INSTALLATION & KEY GENERATION -->
+          <section id="install">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 1</span> Package Installation &amp; Key Pair Generation</h3>
+            <p class="np-body">
+              Consider 2 Linux instances (e.g. AWS EC2 Ubuntu instances). Start by installing the <code>wireguard</code> package on both nodes:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Terminal — Package Install</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>sudo apt update &amp;&amp; sudo apt install wireguard -y</code></pre>
+            </div>
+
+            <p class="np-body">
+              Next, generate public and private keypairs on <strong>both instances</strong>:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Key Generation Commands</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code># Generate private and public keys in one pipeline
+wg genkey | tee privatekey | wg pubkey &gt; publickey
+
+# Display Private Key (keep secure!)
+cat privatekey
+
+# Display Public Key (share with peer)
+cat publickey</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/wireguard/image1.png')">
+                <img src="./images/wireguard/image1.png" alt="Step 1: Key Generation Command Execution" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Key Pair Generation &amp; Inspection Terminal Snippet</span>
+                <span class="np-fig-badge">Fig. 1</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 2: SERVER CONFIGURATION -->
+          <section id="server-config">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 2</span> Instance A Configuration (WireGuard Server / Bastion)</h3>
+            <p class="np-body">
+              Create the main configuration file on <strong>Instance A (WireGuard Server)</strong> at <code>/etc/wireguard/wg0.conf</code>:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>/etc/wireguard/wg0.conf — Server (Instance A)</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>[Interface]
+PrivateKey = qJ6X2tKexxvCxVk/tfbicGhQFb8UBA6hUjjHX3VwY0o=
+Address = 10.0.0.1/24
+ListenPort = 51820
+PostUp = sysctl -w net.ipv4.ip_forward=1
+PostDown = sysctl -w net.ipv4.ip_forward=0
+
+[Peer]
+PublicKey = w2rqD9lkTiYtgbwRXphNm83LT8jbVI+SaaC77W/NmkM=
+AllowedIPs = 10.0.0.2/32</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 3: CLIENT CONFIGURATION -->
+          <section id="client-config">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 3</span> Instance B Configuration (WireGuard Client)</h3>
+            <p class="np-body">
+              Configure <strong>Instance B (WireGuard Client)</strong> to connect to Instance A's public endpoint:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>/etc/wireguard/wg0.conf — Client (Instance B)</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>[Interface]
+PrivateKey = UJDmg3hSKd7ps89bQw9Mj0OStmB4UHvKhCXY7H4cHVk=
+Address = 10.0.0.2/24
+
+[Peer]
+PublicKey = ffPSoedFQMpQF9mChe3eXMwxJyeuUqlN2jmawbgsKSk=
+Endpoint = 43.205.253.149:51820
+AllowedIPs = 10.0.0.1/32
+PersistentKeepalive = 25</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 4: SERVICE CONTROL & COMMANDS -->
+          <section id="control-commands">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 4</span> Permissions &amp; Interface Control Commands</h3>
+            <p class="np-body">
+              After placing the configuration files, set restrictive permissions and bring up the <code>wg0</code> interface using <code>wg-quick</code>:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Service Control Commands</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code># Restrict config permissions to root only
+sudo chmod 600 /etc/wireguard/wg0.conf
+
+# Stop interface if running
+sudo wg-quick down wg0 2&gt;/dev/null
+
+# Bring up interface
+sudo wg-quick up wg0</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/wireguard/image2.png')">
+                <img src="./images/wireguard/image2.png" alt="Step 4: Executing WireGuard Interface Up Commands" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Executing Service Permissions &amp; Interface Commands</span>
+                <span class="np-fig-badge">Fig. 2</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 5: VERIFICATION & PING TRACES -->
+          <section id="verification">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 5</span> Connection Verification &amp; Handshake Validation</h3>
+            <p class="np-body">
+              Verify the active VPN connection, peer handshakes, and low-latency packet transmission over the encrypted <code>10.0.0.x</code> tunnel:
+            </p>
+
+            <!-- Figures 3 to 5 -->
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/wireguard/image3.png')">
+                <img src="./images/wireguard/image3.png" alt="Figure 3: WireGuard wg show output" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>WireGuard Peer Handshake &amp; Interface Status (wg show)</span>
+                <span class="np-fig-badge">Fig. 3</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/wireguard/image4.png')">
+                <img src="./images/wireguard/image4.png" alt="Figure 4: Ping ICMP Echo Test" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Ping Telemetry &amp; Private IP Packet Transmission</span>
+                <span class="np-fig-badge">Fig. 4</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/wireguard/image5.png')">
+                <img src="./images/wireguard/image5.png" alt="Figure 5: Active Mesh Tunnel Verification" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Active Tunnel Verification &amp; End-to-End Connectivity Pass</span>
+                <span class="np-fig-badge">Fig. 5</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-callout" style="border-color: #2da44e; background: #f6fef9; box-shadow: 4px 4px 0 #2da44e;">
+              <div class="np-callout-title" style="color: #2da44e;">✅ Tunnel Connectivity Established</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>Peer connection successfully verified!</strong> The private network overlay (<code>10.0.0.1 ↔ 10.0.0.2</code>) is fully operational with active keepalive packets and cryptographic handshake validation.
+              </p>
+            </div>
+          </section>
+
+        </main>
+
+
+        <!-- RIGHT COLUMN: Quick Cheat Sheet & Reference -->
+        <aside class="np-col-right">
+          <div class="np-section-tag">Quick Reference</div>
+
+          <div class="np-subheading" style="margin-top:0;">Essential Commands</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Check WireGuard Status:</strong></p>
+          <div class="np-quick-cmd">sudo wg show</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Start Interface:</strong></p>
+          <div class="np-quick-cmd">sudo wg-quick up wg0</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Stop Interface:</strong></p>
+          <div class="np-quick-cmd">sudo wg-quick down wg0</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Test Tunnel Ping:</strong></p>
+          <div class="np-quick-cmd">ping 10.0.0.1</div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Pre-Flight Checklist</div>
+          <ul class="np-body" style="font-size: 0.78rem; padding-left: 1rem; line-height: 1.6;">
+            <li>UDP Port 51820 open in Security Group</li>
+            <li><code>net.ipv4.ip_forward=1</code> enabled</li>
+            <li>File permissions <code>chmod 600 /etc/wireguard/wg0.conf</code></li>
+            <li>Public key matched on peer config</li>
+            <li><code>PersistentKeepalive = 25</code> configured on client</li>
+          </ul>
+
+          <div class="np-stat-box" style="margin-top: 2.5rem; background: var(--paper);">
+            <div class="np-stat-label">Published By</div>
+            <div class="np-small-head" style="margin: 0.4rem 0;">Kishan Kalandoor</div>
+            <p class="np-body" style="font-size: 0.7rem; margin: 0;">Software Engineer &amp; Researcher</p>
+          </div>
+        </aside>
+
+      </div> <!-- END THREE-COLUMN GRID -->
+
+    </div> <!-- END CONTAINER -->
+  </div>
+
+
+  <!-- LIGHTBOX MODAL FOR ENLARGING IMAGES -->
+  <div class="np-lightbox" id="np-lightbox" onclick="closeLightbox()">
+    <span class="np-lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="np-lightbox-img" id="np-lightbox-img" src="" alt="Enlarged Screenshot" />
+  </div>
+
+
+  <!-- SCRIPT FOR LIGHTBOX & COPY COMMANDS -->
+  <script>
+    function openLightbox(src) {
+      const lightbox = document.getElementById('np-lightbox');
+      const img = document.getElementById('np-lightbox-img');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('np-lightbox');
+      lightbox.classList.remove('active');
+    }
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const codeText = pre.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#2da44e';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="./javascript/portfolio.js" defer></script>
+</body>
+
+</html>

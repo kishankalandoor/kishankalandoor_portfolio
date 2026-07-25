@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Primary SEO -->
+  <title>SonarQube Deployment &amp; GitLab CI/CD Pipeline Guide — The Engineer Gazette</title>
+  <meta name="description"
+    content="Complete guide on SonarQube installation via Docker Compose, AWS EC2 deployment, vm.max_map_count troubleshooting, token generation, and GitLab CI/CD Quality Gate integration." />
+  <meta name="author" content="Kishan Kalandoor" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+
+  <style>
+    /* ─── NEWSPAPER THEME CUSTOM EXTENSIONS FOR SONARQUBE GAZETTE ─── */
+    .sq-page {
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 5.5rem;
+      min-height: 100vh;
+    }
+
+    .np-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+    }
+
+    .np-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    .np-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .np-back-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateX(-3px);
+    }
+
+    .np-edition-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--white);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* Masthead Header */
+    .np-header {
+      text-align: center;
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.8rem 1rem;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .np-date-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.15);
+    }
+
+    .np-masthead {
+      font-family: var(--ff-serif);
+      font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .np-masthead em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .np-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.8rem;
+    }
+
+    /* Grid Layout */
+    .np-main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .np-col-left {
+      border-right: 1px solid var(--ink);
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    .np-col-center {
+      border-right: 1px solid var(--ink);
+      padding: 2.2rem 2.2rem;
+    }
+
+    .np-col-right {
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    /* Section Components */
+    .np-section-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .np-section-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.3;
+    }
+
+    .np-article-title {
+      font-family: var(--ff-serif);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .np-article-title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .np-lead-deck {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #333;
+      font-weight: 400;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px dashed var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .np-byline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Paragraphs & Text */
+    .np-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #222;
+      margin-bottom: 1.2rem;
+    }
+
+    .np-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .np-step-heading {
+      font-family: var(--ff-serif);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .np-step-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--ff-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .np-subheading {
+      font-family: var(--ff-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    /* Pull Quotes & Callouts */
+    .np-pull-quote {
+      font-family: var(--ff-serif);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 1.2rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .np-callout {
+      border: 1px solid var(--ink);
+      background: #fffdf9;
+      padding: 1.2rem 1.4rem;
+      margin: 1.8rem 0;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .np-callout-error {
+      border: 1px solid var(--accent);
+      background: #fff5f4;
+      box-shadow: 4px 4px 0px var(--accent);
+    }
+
+    .np-callout-title {
+      font-family: var(--ff-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Code Blocks */
+    .np-code-block {
+      background: #0f1419;
+      color: #e6edf3;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin: 1.4rem 0 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .np-code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      font-family: var(--ff-sans);
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .np-code-copy {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.65rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .np-code-copy:hover {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
+    }
+
+    .np-code-block pre {
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Newspaper Figures & Images */
+    .np-figure {
+      margin: 2rem 0;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0.7rem;
+      box-shadow: 4px 4px 0px rgba(10,10,10,0.8);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .np-figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px var(--accent);
+    }
+
+    .np-img-box {
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .np-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .np-img-box:hover img {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
+
+    .np-fig-caption {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-fig-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* Sidebar Components */
+    .np-toc {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .np-toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .np-toc a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .np-toc a:hover {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(200, 55, 45, 0.05);
+      padding-left: 0.9rem;
+    }
+
+    .np-stat-box {
+      text-align: center;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      margin-bottom: 1.2rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .np-stat-num {
+      font-family: var(--ff-serif);
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .np-stat-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.3rem;
+    }
+
+    .np-quick-cmd {
+      background: #0f1419;
+      color: #70a5fd;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+
+    /* Modal / Lightbox for Images */
+    .np-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .np-lightbox.active {
+      display: flex;
+    }
+
+    .np-lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border: 2px solid var(--white);
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      border-radius: 4px;
+    }
+
+    .np-lightbox-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 2rem;
+      color: var(--white);
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: background 0.2s ease;
+    }
+
+    .np-lightbox-close:hover {
+      background: var(--accent);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .np-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .np-col-left, .np-col-center, .np-col-right {
+        border-right: none;
+        border-bottom: 1px solid var(--ink);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Custom Sword Cursor Follower -->
+  <div id="cursor-follower"><span id="cursor-text">View</span></div>
+
+  <!-- FLOATING NAVIGATION BAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo" aria-label="Kishan Kalandoor Home">
+      <img src="./logo-transparent.png" alt="Kishan Kalandoor Logo" class="nav-logo-img" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#newspaper">← Portfolio</a></li>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#docker-setup">Docker Setup</a></li>
+      <li><a href="#ec2-deploy">EC2 Deploy</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#gitlab-ci">GitLab CI/CD</a></li>
+      <li><a href="#quality-gate">Quality Gate</a></li>
+    </ul>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu" id="mobile-menu">
+    <img src="./logo-white.png" alt="KK" class="mm-logo" />
+    <a href="index.html" class="mm-link">← Portfolio Home</a>
+    <a href="#overview" class="mm-link">Overview</a>
+    <a href="#docker-setup" class="mm-link">Docker Setup</a>
+    <a href="#ec2-deploy" class="mm-link">EC2 Deploy</a>
+    <a href="#troubleshooting" class="mm-link">Troubleshooting</a>
+    <a href="#gitlab-ci" class="mm-link">GitLab CI/CD</a>
+    <a href="#quality-gate" class="mm-link">Quality Gate</a>
+  </div>
+
+  <!-- MAIN NEWSPAPER CONTENT CONTAINER -->
+  <div class="sq-page">
+    <div class="np-container">
+
+      <!-- Top Utility Bar -->
+      <div class="np-back-bar">
+        <a href="index.html" class="np-back-btn">← Back to Main Portfolio</a>
+        <span class="np-edition-badge">DevOps Manual · Volume IV</span>
+      </div>
+
+      <!-- NEWSPAPER MASTHEAD HEADER -->
+      <header class="np-header">
+        <div class="np-date-line">
+          <span>Est. 2026 · Special Engineering Edition</span>
+          <span>kishankalandoor.com</span>
+          <span>India · SonarQube Gazette</span>
+        </div>
+        <h1 class="np-masthead">The <em>SonarQube</em> Gazette</h1>
+        <p class="np-sub">Complete Operational Manual: Continuous Code Inspection, AWS EC2 Docker Deploy &amp; GitLab Pipelines</p>
+      </header>
+
+      <!-- THREE-COLUMN NEWSPAPER GRID -->
+      <div class="np-main-grid">
+
+        <!-- LEFT COLUMN: Executive Summary, TOC & Stats -->
+        <aside class="np-col-left">
+          <div class="np-section-tag">At A Glance</div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">9000</div>
+            <div class="np-stat-label">Default Web Port</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">8-10GB</div>
+            <div class="np-stat-label">Min RAM / Storage Req.</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">100%</div>
+            <div class="np-stat-label">Automated Quality Gate</div>
+          </div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Table of Contents</div>
+          <ul class="np-toc">
+            <li><a href="#overview">1. What is SonarQube?</a></li>
+            <li><a href="#step-1">2. Step 1: Prepare Linux System</a></li>
+            <li><a href="#step-2">3. Step 2: Docker Compose Setup</a></li>
+            <li><a href="#step-3">4. Step 3 &amp; 4: Token &amp; Variables</a></li>
+            <li><a href="#step-5">5. Step 5: GitLab Pipeline Setup</a></li>
+            <li><a href="#step-6">6. Step 6: Initial Pipeline Test</a></li>
+            <li><a href="#ec2-deploy">7. AWS EC2 Deployment</a></li>
+            <li><a href="#troubleshooting">8. Disk Error &amp; Kernel Fix</a></li>
+            <li><a href="#web-setup">9. Web UI &amp; Manual Config</a></li>
+            <li><a href="#token-config">10. Global Token &amp; GitLab CI</a></li>
+            <li><a href="#final-pass">11. Quality Gate Passed</a></li>
+          </ul>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Core Tech Stack</div>
+          <p class="np-body" style="font-size: 0.78rem; line-height: 1.5;">
+            <strong>SonarQube Community</strong><br />
+            <strong>PostgreSQL 15</strong><br />
+            <strong>Docker &amp; Docker Compose</strong><br />
+            <strong>GitLab CI/CD Runner</strong><br />
+            <strong>AWS EC2 Ubuntu Server</strong>
+          </p>
+        </aside>
+
+
+        <!-- CENTER COLUMN: Main Editorial Content & Step-by-Step Guide -->
+        <main class="np-col-center">
+
+          <!-- COVER STORY HEADLINE -->
+          <article id="overview">
+            <div class="np-section-tag">Cover Story · DevOps Architecture</div>
+            <h2 class="np-article-title">Continuous Inspection at Scale — <em>Automating</em> Quality Gates with SonarQube</h2>
+            
+            <p class="np-lead-deck">
+              SonarQube is an open-source, self-managed platform designed for Continuous Inspection of code quality. 
+              Think of it as <strong>Grammarly for programmers</strong>: You write code → SonarQube inspects code smell, bugs, and security vulnerabilities → generates actionable reports for every commit.
+            </p>
+
+            <div class="np-byline">
+              <span>By Kishan Kalandoor</span>
+              <span>DevOps &amp; Cloud Infrastructure Manual</span>
+            </div>
+
+            <div class="np-pull-quote">
+              "You write code → SonarQube checks it → gives report."
+            </div>
+          </article>
+
+
+          <!-- STEP 1: PREPARE LINUX -->
+          <section id="step-1">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 1</span> Prepare Linux for SonarQube</h3>
+            <p class="np-body">
+              Before deploying SonarQube, prepare your Linux instance by installing Docker, Docker Compose, and verifying system prerequisites. SonarQube relies heavily on Elasticsearch under the hood, which requires appropriate virtual memory settings.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image1.png')">
+                <img src="./images/sonarqube/image1.png" alt="Step 1: Linux Preparation for SonarQube" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Preparing Linux Environment &amp; Shell Setup</span>
+                <span class="np-fig-badge">Fig. 1</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 2: DOCKER COMPOSE TEMPLATE -->
+          <section id="step-2">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 2</span> The docker-compose.yml Setup</h3>
+            <p class="np-body">
+              Create a production-ready <code>docker-compose.yml</code> definition including both the <strong>SonarQube Community Edition</strong> service and a persistent <strong>PostgreSQL 15</strong> database backend.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image2.png')">
+                <img src="./images/sonarqube/image2.png" alt="Step 2: docker-compose.yml template" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Compose Template Overview</span>
+                <span class="np-fig-badge">Fig. 2</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>docker-compose.yml</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>version: "3.8"
+
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    networks:
+      - sonarnet
+    environment:
+      - SONAR_JDBC_URL=jdbc:postgresql://db:5432/sonar
+      - SONAR_JDBC_USERNAME=sonar
+      - SONAR_JDBC_PASSWORD=sonar_password
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+
+  db:
+    image: postgres:15
+    container_name: sonar-db
+    networks:
+      - sonarnet
+    environment:
+      - POSTGRES_USER=sonar
+      - POSTGRES_PASSWORD=sonar_password
+      - POSTGRES_DB=sonar
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+networks:
+  sonarnet:
+
+volumes:
+  sonar_data:
+  sonar_extensions:
+  postgres_data:</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 3 & 4: ACCESS TOKEN & GITLAB VARS -->
+          <section id="step-3">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 3 &amp; 4</span> Generate Token &amp; Configure GitLab</h3>
+            <p class="np-body">
+              Log in to the SonarQube administration panel, navigate to <strong>My Account → Security</strong>, generate an access token, and add it to your GitLab project's <strong>Settings → CI/CD → Variables</strong> under <code>SONAR_TOKEN</code> and <code>SONAR_HOST_URL</code>.
+            </p>
+          </section>
+
+
+          <!-- STEP 5: GITLAB CI/CD PIPELINE -->
+          <section id="step-5">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 5</span> The .gitlab-ci.yml Pipeline Configuration</h3>
+            <p class="np-body">
+              Add the SonarQube scanner job to your <code>.gitlab-ci.yml</code> workflow. This runs static code analysis automatically on <code>main</code> branch commits and merge requests.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>.gitlab-ci.yml</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>sonarqube-check:
+  stage: test
+  image: 
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script: 
+    - sonar-scanner -Dsonar.projectKey=my_project_name_here -Dsonar.qualitygate.wait=true
+  only:
+    - main
+    - merge_requests</code></pre>
+            </div>
+          </section>
+
+
+          <!-- STEP 6: TEST IT & SCREENSHOT GALLERY -->
+          <section id="step-6">
+            <h3 class="np-step-heading"><span class="np-step-num">STEP 6</span> Testing &amp; Initial Pipeline Runs</h3>
+            <p class="np-body">
+              Commit your code to trigger the GitLab runner. Below are the sequential execution traces and SonarQube scanner telemetry outputs during initial pipeline testing:
+            </p>
+
+            <!-- Figures 3 to 9 -->
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image3.png')">
+                <img src="./images/sonarqube/image3.png" alt="Figure 3: Pipeline Trigger" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Pipeline Stage Test Execution</span>
+                <span class="np-fig-badge">Fig. 3</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image4.png')">
+                <img src="./images/sonarqube/image4.png" alt="Figure 4: SonarQube Initial Analysis" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>SonarQube Scanner Execution Stream</span>
+                <span class="np-fig-badge">Fig. 4</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image5.png')">
+                <img src="./images/sonarqube/image5.png" alt="Figure 5: Code Scan in Progress" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Code Scan &amp; Dependency Analysis</span>
+                <span class="np-fig-badge">Fig. 5</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image6.png')">
+                <img src="./images/sonarqube/image6.png" alt="Figure 6: Dashboard Overview" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>SonarQube Dashboard Initial Inspection</span>
+                <span class="np-fig-badge">Fig. 6</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image7.png')">
+                <img src="./images/sonarqube/image7.png" alt="Figure 7: Detailed Issue List" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Detailed Code Smells &amp; Security Hotspots</span>
+                <span class="np-fig-badge">Fig. 7</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image8.png')">
+                <img src="./images/sonarqube/image8.png" alt="Figure 8: Source Code Review" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Line-by-Line Code Review in SonarQube UI</span>
+                <span class="np-fig-badge">Fig. 8</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image9.png')">
+                <img src="./images/sonarqube/image9.png" alt="Figure 9: Initial Quality Gate Report" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Quality Gate Telemetry &amp; Analysis Result</span>
+                <span class="np-fig-badge">Fig. 9</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- DEPLOYING ON AWS EC2 -->
+          <section id="ec2-deploy">
+            <h3 class="np-step-heading"><span class="np-step-num">AWS EC2</span> Deploying SonarQube on Cloud Infrastructure</h3>
+            <p class="np-body">
+              Deploying SonarQube on AWS EC2 requires adequate compute and disk resources. <em>SonarQube installation and setup needs a large instance (minimum 4GB–8GB RAM).</em>
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image10.png')">
+                <img src="./images/sonarqube/image10.png" alt="Figure 10: Deploying on AWS EC2 Instance" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS EC2 Instance Setup &amp; Security Group Provisioning</span>
+                <span class="np-fig-badge">Fig. 10</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- TROUBLESHOOTING & ERROR ANALYSIS -->
+          <section id="troubleshooting">
+            <h3 class="np-step-heading"><span class="np-step-num">DIAGNOSTICS</span> Troubleshooting: Disk Space &amp; Kernel Fix</h3>
+            
+            <div class="np-callout np-callout-error">
+              <div class="np-callout-title">⚠️ Error: Container Exited with Code 1</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>Problem:</strong> Container failed to execute and SonarQube crashed upon startup.
+              </p>
+            </div>
+
+            <div class="np-subheading">Why This Keeps Happening — Storage Breakdown:</div>
+            <ul class="np-body" style="padding-left: 1.2rem;">
+              <li><strong>SonarQube Image:</strong> ~800MB compressed, ~2GB+ extracted</li>
+              <li><strong>PostgreSQL:</strong> ~230MB</li>
+              <li><strong>MySQL + Redis + Nginx + App images:</strong> ~1GB</li>
+              <li><strong>Docker Build Cache:</strong> ~500MB+</li>
+              <li><strong>OS + System Packages:</strong> ~3-4GB</li>
+              <li><strong>Total Needed:</strong> <u>~8–10GB minimum</u> (Default EC2 disk was only 8GB!)</li>
+            </ul>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image11.png')">
+                <img src="./images/sonarqube/image11.png" alt="Figure 11: Error exited with code 1" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Container Exit Code 1 Log Trace</span>
+                <span class="np-fig-badge">Fig. 11</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image12.png')">
+                <img src="./images/sonarqube/image12.png" alt="Figure 12: Disk Storage Capacity Analysis" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Disk Capacity Exhaustion (df -h Inspection)</span>
+                <span class="np-fig-badge">Fig. 12</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-subheading">Essential Diagnostic &amp; Recovery Commands:</div>
+            <p class="np-body">
+              If SonarQube isn't working or public IP/tokens change, run these commands in sequence:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Recovery Commands</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code># Check if SonarQube containers are running
+sudo docker ps | grep sonar
+
+# If not running, start them via compose file
+sudo docker compose -f /home/ubuntu/app/docker-compose.yml up -d sonarqube-db sonarqube
+
+# Check logs if container is crashing
+sudo docker logs studentportal-sonarqube --tail 50
+
+# Check if vm.max_map_count is set (SonarQube Elasticsearch requirement)
+sysctl vm.max_map_count</code></pre>
+            </div>
+
+            <div class="np-subheading">Setting Kernel Parameter vm.max_map_count</div>
+            <p class="np-body">
+              If <code>vm.max_map_count</code> is less than <code>262144</code>, update kernel virtual memory limits:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Kernel Fix</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>sudo sysctl -w vm.max_map_count=524288
+echo "vm.max_map_count=524288" | sudo tee -a /etc/sysctl.conf
+
+# Restart SonarQube container
+sudo docker restart studentportal-sonarqube</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image13.png')">
+                <img src="./images/sonarqube/image13.png" alt="Figure 13: vm.max_map_count kernel parameter update" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Kernel Parameter Update &amp; Container Restart Verification</span>
+                <span class="np-fig-badge">Fig. 13</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- WEB SERVICE SUCCESS & MANUAL SETUP -->
+          <section id="web-setup">
+            <h3 class="np-step-heading"><span class="np-step-num">SUCCESS</span> SonarQube Web Service Online</h3>
+            <p class="np-body">
+              Once configured, verify web access at your server endpoint (e.g. <code>http://13.232.196.88:9000</code>). 
+              <strong>It is working !!!</strong>
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image14.png')">
+                <img src="./images/sonarqube/image14.png" alt="Figure 14: SonarQube Web Service Online" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>SonarQube Web Console Access</span>
+                <span class="np-fig-badge">Fig. 14</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image15.png')">
+                <img src="./images/sonarqube/image15.png" alt="Figure 15: SonarQube Web Interface Landing" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>SonarQube Operational Landing Dashboard</span>
+                <span class="np-fig-badge">Fig. 15</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-subheading">Project Creation — Select Manually:</div>
+            <p class="np-body">
+              In SonarQube project setup, choose <strong>Select Manually</strong> to configure custom project keys and quality gates.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image16.png')">
+                <img src="./images/sonarqube/image16.png" alt="Figure 16: Select Manually Option" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Selecting Manual Project Creation Option</span>
+                <span class="np-fig-badge">Fig. 16</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image17.png')">
+                <img src="./images/sonarqube/image17.png" alt="Figure 17: Manual Project Setup Details" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Configuring Project Display Name &amp; Key</span>
+                <span class="np-fig-badge">Fig. 17</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image18.png')">
+                <img src="./images/sonarqube/image18.png" alt="Figure 18: Quality Gate Selection" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Quality Gate &amp; Main Branch Definition</span>
+                <span class="np-fig-badge">Fig. 18</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-subheading">Create sonar-project.properties:</div>
+            <p class="np-body">
+              Create a <code>sonar-project.properties</code> file in the root of your project directory:
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>sonar-project.properties</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy Code</button>
+              </div>
+              <pre><code>sonar.projectKey=demo
+sonar.qualitygate.wait=true</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image19.png')">
+                <img src="./images/sonarqube/image19.png" alt="Figure 19: sonar-project.properties Configuration" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Setting Local Properties File</span>
+                <span class="np-fig-badge">Fig. 19</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image20.png')">
+                <img src="./images/sonarqube/image20.png" alt="Figure 20: Analysis Token Setup" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Initiating Analysis Token Generation</span>
+                <span class="np-fig-badge">Fig. 20</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image21.png')">
+                <img src="./images/sonarqube/image21.png" alt="Figure 21: Token Generation Prompt" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Token Type Selection &amp; Secret Prompt</span>
+                <span class="np-fig-badge">Fig. 21</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- GLOBAL TOKEN GENERATION & GITLAB CONFIG -->
+          <section id="token-config">
+            <h3 class="np-step-heading"><span class="np-step-num">SECURITY</span> Global Token Generation &amp; GitLab Variables</h3>
+
+            <div class="np-callout">
+              <div class="np-callout-title">🔑 Analysis Token Generated</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <code>sqp_6202117427244fb693c4fb822f7e5d1ceac2f061</code>
+              </p>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image22.png')">
+                <img src="./images/sonarqube/image22.png" alt="Figure 22: Token Created" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Global Analysis Token Copy Screen</span>
+                <span class="np-fig-badge">Fig. 22</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image23.png')">
+                <img src="./images/sonarqube/image23.png" alt="Figure 23: Configuring Token in GitLab" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>GitLab CI/CD Variable Setup Overview</span>
+                <span class="np-fig-badge">Fig. 23</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-subheading">Step-by-Step Global Token Procedure:</div>
+            <ol class="np-body" style="padding-left: 1.2rem;">
+              <li>Go to <strong>My Account → Security → Generate Token</strong></li>
+              <li>Make sure <strong>Type = Global Analysis Token</strong> <em>(NOT "User Token")</em></li>
+              <li>Click <strong>Generate</strong> → Copy the newly generated token</li>
+              <li>Update <code>SONAR_TOKEN</code> in <strong>GitLab CI/CD Variables</strong> with the new value</li>
+            </ol>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image24.png')">
+                <img src="./images/sonarqube/image24.png" alt="Figure 24: GitLab Settings Page" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>GitLab Project CI/CD Settings Menu</span>
+                <span class="np-fig-badge">Fig. 24</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image25.png')">
+                <img src="./images/sonarqube/image25.png" alt="Figure 25: Adding SONAR_TOKEN Variable" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Saving SONAR_TOKEN as Masked GitLab Variable</span>
+                <span class="np-fig-badge">Fig. 25</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- FINAL COMMIT & PASSED TEST -->
+          <section id="final-pass">
+            <h3 class="np-step-heading"><span class="np-step-num">VERIFIED</span> Commit Changes &amp; Quality Gate Verification</h3>
+            
+            <p class="np-body">
+              Update <code>.gitlab-ci.yml</code> and commit changes to the repository:
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image26.png')">
+                <img src="./images/sonarqube/image26.png" alt="Figure 26: Commit Code Changes" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Committing .gitlab-ci.yml Updates to Repository</span>
+                <span class="np-fig-badge">Fig. 26</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image27.png')">
+                <img src="./images/sonarqube/image27.png" alt="Figure 27: GitLab Runner Pipeline Execution" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>GitLab Runner Executing sonarqube-check Job</span>
+                <span class="np-fig-badge">Fig. 27</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-callout" style="border-color: #2da44e; background: #f6fef9; box-shadow: 4px 4px 0 #2da44e;">
+              <div class="np-callout-title" style="color: #2da44e;">✅ Quality Gate Passed</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>Finally passed the test and checks by yml!</strong> All automated code quality checks, security rules, and quality gates have been satisfied.
+              </p>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image28.png')">
+                <img src="./images/sonarqube/image28.png" alt="Figure 28: GitLab Pipeline Job Passed" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>GitLab CI/CD Pipeline Job Success Confirmation</span>
+                <span class="np-fig-badge">Fig. 28</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/sonarqube/image29.png')">
+                <img src="./images/sonarqube/image29.png" alt="Figure 29: SonarQube Quality Gate Passed Dashboard" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>SonarQube Quality Gate Passed Badge &amp; Metrics Summary</span>
+                <span class="np-fig-badge">Fig. 29</span>
+              </figcaption>
+            </figure>
+          </section>
+
+        </main>
+
+
+        <!-- RIGHT COLUMN: Quick Cheat Sheet & Reference -->
+        <aside class="np-col-right">
+          <div class="np-section-tag">Quick Reference</div>
+
+          <div class="np-subheading" style="margin-top:0;">Essential Commands</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Check Container Logs:</strong></p>
+          <div class="np-quick-cmd">sudo docker logs sonarqube --tail 50</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Check Virtual Memory:</strong></p>
+          <div class="np-quick-cmd">sysctl vm.max_map_count</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Apply Permanent Fix:</strong></p>
+          <div class="np-quick-cmd">echo "vm.max_map_count=524288" | sudo tee -a /etc/sysctl.conf</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Restart Sonar Container:</strong></p>
+          <div class="np-quick-cmd">sudo docker restart sonarqube</div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Pre-Flight Checklist</div>
+          <ul class="np-body" style="font-size: 0.78rem; padding-left: 1rem; line-height: 1.6;">
+            <li>EC2 Disk &gt; 10GB</li>
+            <li>RAM &gt;= 4GB</li>
+            <li>Port 9000 opened in Security Group</li>
+            <li>PostgreSQL container linked</li>
+            <li><code>vm.max_map_count</code> &gt;= 262144</li>
+            <li>Token type: Global Analysis</li>
+            <li>GitLab Variable <code>SONAR_TOKEN</code> masked</li>
+          </ul>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Key Variables</div>
+          <p class="np-body" style="font-size: 0.76rem;">
+            <code>SONAR_HOST_URL</code>: Your server IP with port 9000.<br /><br />
+            <code>SONAR_TOKEN</code>: Global Analysis Token for scanner authentication.<br /><br />
+            <code>sonar.qualitygate.wait</code>: Forces pipeline to wait until Quality Gate verdict.
+          </p>
+
+          <div class="np-stat-box" style="margin-top: 2.5rem; background: var(--paper);">
+            <div class="np-stat-label">Published By</div>
+            <div class="np-small-head" style="margin: 0.4rem 0;">Kishan Kalandoor</div>
+            <p class="np-body" style="font-size: 0.7rem; margin: 0;">Software Engineer &amp; Researcher</p>
+          </div>
+        </aside>
+
+      </div> <!-- END THREE-COLUMN GRID -->
+
+    </div> <!-- END CONTAINER -->
+  </div>
+
+
+  <!-- LIGHTBOX MODAL FOR ENLARGING IMAGES -->
+  <div class="np-lightbox" id="np-lightbox" onclick="closeLightbox()">
+    <span class="np-lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="np-lightbox-img" id="np-lightbox-img" src="" alt="Enlarged Screenshot" />
+  </div>
+
+
+  <!-- SCRIPT FOR LIGHTBOX & COPY COMMANDS -->
+  <script>
+    function openLightbox(src) {
+      const lightbox = document.getElementById('np-lightbox');
+      const img = document.getElementById('np-lightbox-img');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('np-lightbox');
+      lightbox.classList.remove('active');
+    }
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const codeText = pre.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#2da44e';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="./javascript/portfolio.js" defer></script>
+</body>
+
+</html>
