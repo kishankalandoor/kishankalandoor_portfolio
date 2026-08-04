@@ -451,16 +451,23 @@ const messageTextarea = document.getElementById('contact-message');
 
 const messageTemplates = {
   "Strategy Session (Scheduled Call)": "I would like to book a Strategy Session to discuss critical infrastructure uptime, AI Dispatch triage automation, and DevOps / precision R&D strategies.",
+  "Audit Critical Infrastructure Uptime": "I would like an audit of our critical infrastructure uptime, load resiliency, and high-availability cloud architecture.",
+  "AI Dispatch Triage & Assignment Automation": "We want to discuss how AI Dispatch automates incident triage and task assignment, achieving 100% accountability with 90% autonomous decision-making.",
+  "CI/CD & DevOps Pipeline Engineering": "We need consultation on automated CI/CD pipelines (GitLab CI / GitHub Actions), zero-downtime deployments, and Terraform IaC.",
+  "Precision R&D Accuracy": "We would like to collaborate on precision R&D initiatives, AI model accuracy, Federated Learning (Flower/PyTorch), and Explainable AI (SHAP).",
+  "Monitoring & Observability Solutions": "We would like to consult on setting up Prometheus & Grafana metrics, SonarQube static code quality gates, and application log analysis.",
+  "Operating Systems & System Administration": "We need Linux (Ubuntu) system administration, Bash automation scripting, cron job optimization, and OS-level server hardening.",
+  "AI & Systems Integration": "We want to integrate OpenAI / Gemini APIs, GenAI autonomous agents, n8n workflow automations, and webhook triggers into our products.",
+  "Full Stack & Database Solutions": "We need end-to-end full-stack software architecture utilizing React.js, Express.js, Node.js, Python (Flask), MySQL, and MongoDB.",
+  "Tools & Methodologies Consultation": "We want to discuss software engineering best practices including Git workflow, branch management, and Agile (WBS) delivery.",
+  "Computer System, Server & Hardware Solutions": "We are seeking consultation for computer systems, enterprise server configurations, hardware deployment solutions, and IT infrastructure setup.",
   "Software Contract": "I would like to discuss a software contract engagement for custom software engineering, deliverables, milestones, and project scope.",
   "Enterprise Solution": "We are seeking an Enterprise Solution including scalable multi-tenant architecture, production cloud integration, and 99.99% uptime systems.",
   "Logistics & Supply Chain Solution": "We are interested in logistics automation, real-time supply chain tracking, telemetry monitoring, and smart route optimization algorithms.",
   "ERP Solution": "We would like to consult on custom ERP solution development, enterprise workflow automation, inventory tracking, and database architecture.",
   "IoT & Embedded Solution": "We are looking for IoT and embedded systems engineering, edge AI processing, sensor telemetry, and hardware connectivity protocols.",
-  "Research & Development (R&D) Solution": "We would like to collaborate on advanced R&D in AI, Federated Learning (Flower/PyTorch), Explainable AI (SHAP), or deep learning models.",
-  "Freelance Project": "I have a freelance software development project and would like to discuss technical requirements, timeline, and scope.",
-  "Open Source Contribution": "I would like to discuss open source technical contributions, repository architecture, or engineering collaboration.",
+  "Research & Development (R&D) Solution": "We would like to collaborate on advanced R&D in AI, Federated Learning, Explainable AI (SHAP), or deep learning models.",
   "Software Development": "We need end-to-end full-stack software development using React.js, Node.js, Python Flask, REST APIs, and database engineering.",
-  "Cloud & DevOps Infrastructure": "I would like to consult on AWS cloud infrastructure, Terraform IaC, Docker containerization, GitLab CI/CD pipelines, and Prometheus monitoring.",
   "General Enquiry / Other": "Tell me about your project, questions, or enquiry…"
 };
 
