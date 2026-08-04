@@ -525,6 +525,39 @@
         border-bottom: 1px solid var(--ink);
       }
     }
+
+    @media (max-width: 768px) {
+      .dd-page { padding-top: 4.5rem; }
+      .np-container { padding: 1.2rem 1rem 4rem; max-width: 100%; }
+      .np-header { padding: 1.4rem 0.8rem; }
+      .np-masthead { font-size: clamp(1.8rem, 6.5vw, 3rem); }
+      .np-date-line { flex-direction: column; gap: 0.35rem; text-align: center; font-size: 0.62rem; }
+      .np-headline { font-size: clamp(1.35rem, 5vw, 2.2rem); line-height: 1.2; }
+      .np-deck { font-size: 0.85rem; line-height: 1.6; }
+      .np-byline { flex-direction: column; gap: 0.35rem; text-align: center; }
+      .np-back-bar { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+      .np-back-btn { width: 100%; text-align: center; justify-content: center; }
+      .np-edition-badge { text-align: center; display: inline-block; align-self: center; }
+      .np-step-heading { font-size: 1.25rem; flex-wrap: wrap; gap: 0.4rem; margin-top: 2rem; }
+      .np-code-block { margin: 1rem 0; border-radius: 4px; width: 100%; }
+      .np-code-block pre { padding: 0.8rem 0.9rem; font-size: 0.74rem; line-height: 1.5; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .np-quick-cmd { font-size: 0.68rem; padding: 0.5rem 0.6rem; word-break: break-all; }
+      .np-img-box { margin: 1rem 0; }
+      .np-img-box img { max-height: 360px; object-fit: contain; }
+      .np-fig-caption { flex-direction: column; align-items: flex-start; gap: 0.4rem; font-size: 0.65rem; }
+      .np-callout { padding: 1rem 1.1rem; box-shadow: 3px 3px 0px var(--ink); }
+      .np-pull-quote { font-size: 1.15rem; padding: 1rem 0.6rem; margin: 1.5rem 0; }
+      .np-toc { background: rgba(255, 255, 255, 0.5); border: 1px solid var(--ink); border-radius: 6px; padding: 0.8rem; }
+      .np-stat-num { font-size: 2rem; }
+    }
+
+    @media (max-width: 480px) {
+      .np-container { padding: 0.8rem 0.6rem 3rem; }
+      .np-header { padding: 1rem 0.4rem; }
+      .np-masthead { font-size: 1.6rem; }
+      .np-body { font-size: 0.84rem; line-height: 1.65; }
+      .np-code-block pre { font-size: 0.7rem; padding: 0.7rem; }
+    }
   </style>
 </head>
 
