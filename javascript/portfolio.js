@@ -437,7 +437,7 @@ if (form) {
       formStatus.innerHTML = `
         <div style="font-weight: 700; margin-bottom: 0.3rem;">✓ Strategy Session Scheduled &amp; Confirmed!</div>
         <div>Date &amp; Time: <strong>${bDate} @ ${bTime}</strong></div>
-        <div style="font-size: 0.75rem; margin-top: 0.4rem; opacity: 0.9;">Confirmation email sent to <strong>${object.email || 'your email'}</strong> and <strong>gmail@kishankalandoor.com</strong>.</div>
+        <div style="font-size: 0.8rem; margin-top: 0.4rem; color: #5bc77a; font-weight: 600;">Authorised person will contact you soon !!</div>
       `;
       submitBtn.disabled = false;
       submitBtn.textContent = 'Session Confirmed ✓';
