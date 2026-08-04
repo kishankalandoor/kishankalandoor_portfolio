@@ -445,3 +445,38 @@ if (form) {
   });
 }
 
+/* ─── DYNAMIC REASON FOR CONTACT MESSAGE TEMPLATE POPULATOR ─── */
+const subjectSelect = document.getElementById('contact-subject');
+const messageTextarea = document.getElementById('contact-message');
+
+const messageTemplates = {
+  "Strategy Session (Scheduled Call)": "I would like to book a Strategy Session to discuss critical infrastructure uptime, AI Dispatch triage automation, and DevOps / precision R&D strategies.",
+  "Software Contract": "I would like to discuss a software contract engagement for custom software engineering, deliverables, milestones, and project scope.",
+  "Enterprise Solution": "We are seeking an Enterprise Solution including scalable multi-tenant architecture, production cloud integration, and 99.99% uptime systems.",
+  "Logistics & Supply Chain Solution": "We are interested in logistics automation, real-time supply chain tracking, telemetry monitoring, and smart route optimization algorithms.",
+  "ERP Solution": "We would like to consult on custom ERP solution development, enterprise workflow automation, inventory tracking, and database architecture.",
+  "IoT & Embedded Solution": "We are looking for IoT and embedded systems engineering, edge AI processing, sensor telemetry, and hardware connectivity protocols.",
+  "Research & Development (R&D) Solution": "We would like to collaborate on advanced R&D in AI, Federated Learning (Flower/PyTorch), Explainable AI (SHAP), or deep learning models.",
+  "Freelance Project": "I have a freelance software development project and would like to discuss technical requirements, timeline, and scope.",
+  "Open Source Contribution": "I would like to discuss open source technical contributions, repository architecture, or engineering collaboration.",
+  "Software Development": "We need end-to-end full-stack software development using React.js, Node.js, Python Flask, REST APIs, and database engineering.",
+  "Cloud & DevOps Infrastructure": "I would like to consult on AWS cloud infrastructure, Terraform IaC, Docker containerization, GitLab CI/CD pipelines, and Prometheus monitoring.",
+  "General Enquiry / Other": "Tell me about your project, questions, or enquiry…"
+};
+
+function updateMessageTemplate() {
+  if (!subjectSelect || !messageTextarea) return;
+  const selectedVal = subjectSelect.value;
+  if (messageTemplates[selectedVal]) {
+    messageTextarea.value = messageTemplates[selectedVal];
+  }
+}
+
+if (subjectSelect && messageTextarea) {
+  subjectSelect.addEventListener('change', updateMessageTemplate);
+  // Initialize with selected template if empty
+  if (!messageTextarea.value.trim()) {
+    updateMessageTemplate();
+  }
+}
+
