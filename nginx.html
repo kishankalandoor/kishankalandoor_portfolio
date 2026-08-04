@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Primary SEO -->
+  <title>Nginx Reverse Proxy &amp; Node.js App Deployment on AWS EC2 — The Engineer Gazette</title>
+  <meta name="description"
+    content="Complete operational guide and real-world deployment architecture for containerizing a Node.js application, setting up Nginx as a reverse proxy, orchestrating multi-container services with Docker Compose, and securing network access on AWS EC2." />
+  <meta name="author" content="Kishan Kalandoor" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+
+  <style>
+    /* ─── NEWSPAPER THEME CUSTOM EXTENSIONS FOR NGINX GAZETTE ─── */
+    .ngx-page {
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 5.5rem;
+      min-height: 100vh;
+    }
+
+    .np-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+    }
+
+    .np-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    .np-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .np-back-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateX(-3px);
+    }
+
+    .np-edition-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: #009639;
+      color: var(--white);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* Masthead Header */
+    .np-header {
+      text-align: center;
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.8rem 1rem;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .np-date-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.15);
+    }
+
+    .np-masthead {
+      font-family: var(--ff-serif);
+      font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .np-masthead em {
+      font-style: italic;
+      color: #009639;
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .np-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.8rem;
+    }
+
+    /* Grid Layout */
+    .np-main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .np-col-left {
+      border-right: 1px solid var(--ink);
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    .np-col-center {
+      border-right: 1px solid var(--ink);
+      padding: 2.2rem 2.2rem;
+    }
+
+    .np-col-right {
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    /* Section Components */
+    .np-section-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #009639;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .np-section-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #009639;
+      opacity: 0.3;
+    }
+
+    .np-article-title {
+      font-family: var(--ff-serif);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .np-article-title em {
+      font-style: italic;
+      color: #009639;
+      font-weight: 400;
+    }
+
+    .np-lead-deck {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #333;
+      font-weight: 400;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px dashed var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .np-byline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Paragraphs & Text */
+    .np-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #222;
+      margin-bottom: 1.2rem;
+    }
+
+    .np-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .np-step-heading {
+      font-family: var(--ff-serif);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .np-step-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--ff-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .np-subheading {
+      font-family: var(--ff-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    /* Pull Quotes & Callouts */
+    .np-pull-quote {
+      font-family: var(--ff-serif);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 1.2rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .np-callout {
+      border: 1px solid var(--ink);
+      background: #fffdf9;
+      padding: 1.2rem 1.4rem;
+      margin: 1.8rem 0;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .np-callout-title {
+      font-family: var(--ff-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #009639;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Code Blocks */
+    .np-code-block {
+      background: #0f1419;
+      color: #e6edf3;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin: 1.4rem 0 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .np-code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      font-family: var(--ff-sans);
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .np-code-copy {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.65rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .np-code-copy:hover {
+      background: #009639;
+      color: var(--white);
+      border-color: #009639;
+    }
+
+    .np-code-block pre {
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Newspaper Figures & Images */
+    .np-figure {
+      margin: 2rem 0;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0.7rem;
+      box-shadow: 4px 4px 0px rgba(10,10,10,0.8);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .np-figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px #009639;
+    }
+
+    .np-img-box {
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .np-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .np-img-box:hover img {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
+
+    .np-fig-caption {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-fig-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* Sidebar Components */
+    .np-toc {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .np-toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .np-toc a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .np-toc a:hover {
+      color: #009639;
+      border-left-color: #009639;
+      background: rgba(0, 150, 57, 0.08);
+      padding-left: 0.9rem;
+    }
+
+    .np-stat-box {
+      text-align: center;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      margin-bottom: 1.2rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .np-stat-num {
+      font-family: var(--ff-serif);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #009639;
+      line-height: 1;
+    }
+
+    .np-stat-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.3rem;
+    }
+
+    .np-quick-cmd {
+      background: #0f1419;
+      color: #7ee787;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+
+    .tech-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+    }
+
+    .tech-pill {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Modal / Lightbox for Images */
+    .np-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .np-lightbox.active {
+      display: flex;
+    }
+
+    .np-lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border: 2px solid var(--white);
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      border-radius: 4px;
+    }
+
+    .np-lightbox-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 2rem;
+      color: var(--white);
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: background 0.2s ease;
+    }
+
+    .np-lightbox-close:hover {
+      background: #009639;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .np-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .np-col-left, .np-col-center, .np-col-right {
+        border-right: none;
+        border-bottom: 1px solid var(--ink);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .ngx-page { padding-top: 4.5rem; }
+      .np-container { padding: 1.2rem 1rem 4rem; max-width: 100%; }
+      .np-header { padding: 1.4rem 0.8rem; }
+      .np-masthead { font-size: clamp(1.8rem, 6.5vw, 3rem); }
+      .np-date-line { flex-direction: column; gap: 0.35rem; text-align: center; font-size: 0.62rem; }
+      .np-article-title { font-size: clamp(1.4rem, 5vw, 2.2rem); line-height: 1.2; }
+      .np-lead-deck { font-size: 0.85rem; line-height: 1.6; }
+      .np-byline { flex-direction: column; gap: 0.35rem; text-align: center; }
+      .np-back-bar { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+      .np-back-btn { width: 100%; text-align: center; justify-content: center; }
+      .np-edition-badge { text-align: center; display: inline-block; align-self: center; }
+      .np-step-heading { font-size: 1.25rem; flex-wrap: wrap; gap: 0.4rem; margin-top: 2rem; }
+      .np-code-block { margin: 1rem 0; border-radius: 4px; width: 100%; }
+      .np-code-block pre { padding: 0.8rem 0.9rem; font-size: 0.74rem; line-height: 1.5; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .np-quick-cmd { font-size: 0.68rem; padding: 0.5rem 0.6rem; word-break: break-all; }
+      .np-img-box { margin: 1rem 0; }
+      .np-img-box img { max-height: 360px; object-fit: contain; }
+      .np-fig-caption { flex-direction: column; align-items: flex-start; gap: 0.4rem; font-size: 0.65rem; }
+      .np-callout { padding: 1rem 1.1rem; box-shadow: 3px 3px 0px var(--ink); }
+      .np-pull-quote { font-size: 1.15rem; padding: 1rem 0.6rem; margin: 1.5rem 0; }
+      .np-toc { background: rgba(255, 255, 255, 0.5); border: 1px solid var(--ink); border-radius: 6px; padding: 0.8rem; }
+      .np-stat-num { font-size: 2rem; }
+    }
+
+    @media (max-width: 480px) {
+      .np-container { padding: 0.8rem 0.6rem 3rem; }
+      .np-header { padding: 1rem 0.4rem; }
+      .np-masthead { font-size: 1.6rem; }
+      .np-body { font-size: 0.84rem; line-height: 1.65; }
+      .np-code-block pre { font-size: 0.7rem; padding: 0.7rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor-follower"><span id="cursor-text"></span></div>
+
+  <!-- FLOATING NAVIGATION BAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo" aria-label="Kishan Kalandoor">
+      <img src="./logo-transparent.png" alt="Kishan Kalandoor Logo" class="nav-logo-img" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#newspaper">About</a></li>
+      <li><a href="index.html#projects">Work</a></li>
+      <li><a href="index.html#blog">Blog</a></li>
+      <li><a href="index.html#research">Research</a></li>
+      <li><a href="index.html#experience">Experience</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <img src="./logo-white.png" alt="KK" class="mm-logo" />
+    <a href="index.html#newspaper" class="mm-link">About</a>
+    <a href="index.html#projects" class="mm-link">Work</a>
+    <a href="index.html#blog" class="mm-link">Blog</a>
+    <a href="index.html#research" class="mm-link">Research</a>
+    <a href="index.html#experience" class="mm-link">Experience</a>
+    <a href="index.html#contact" class="mm-link">Contact</a>
+  </div>
+
+  <div class="ngx-page">
+    <div class="np-container">
+
+      <!-- TOP BACK BAR -->
+      <div class="np-back-bar">
+        <a href="index.html#blog" class="np-back-btn">← Back to Gazette</a>
+        <span class="np-edition-badge">Edition Vol. IV · Reverse Proxy &amp; Containers</span>
+      </div>
+
+      <!-- MASTHEAD HEADER -->
+      <header class="np-header">
+        <div class="np-date-line">
+          <span>Est. 2022 · NMAMIT, Nitte University</span>
+          <span>kishankalandoor.com</span>
+          <span>Nginx &amp; Node.js Deployment · 2026</span>
+        </div>
+        <h1 class="np-masthead">The Nginx <em>Gazette</em></h1>
+        <p class="np-sub">Nginx Reverse Proxy, Docker Containerization &amp; Node.js Production Hosting on AWS EC2</p>
+      </header>
+
+      <!-- THREE-COLUMN NEWSPAPER GRID -->
+      <div class="np-main-grid">
+
+        <!-- LEFT COLUMN: Article Outline & Quick Stats -->
+        <aside class="np-col-left">
+          <div class="np-section-tag">Article Outline</div>
+          <ul class="np-toc">
+            <li><a href="#architecture-flow">1. Architecture Flow Diagram</a></li>
+            <li><a href="#problem-statement">2. Problem Statement</a></li>
+            <li><a href="#challenges">3. Key Challenges</a></li>
+            <li><a href="#solution">4. Preferred Solution</a></li>
+            <li><a href="#outcome">5. System Outcome</a></li>
+            <li><a href="#step-1">6. Step 1: Default Nginx Setup</a></li>
+            <li><a href="#step-2">7. Step 2: App Upload &amp; EC2</a></li>
+            <li><a href="#step-3">8. Step 3: Docker Build (Port 3000)</a></li>
+            <li><a href="#step-4">9. Step 4: UFW &amp; SSM Recovery</a></li>
+            <li><a href="#step-5">10. Step 5: Nginx &amp; Compose Specs</a></li>
+            <li><a href="#step-6">11. Step 6: Deploy &amp; Port 80 Access</a></li>
+          </ul>
+
+          <div class="np-section-tag">Impact Metrics</div>
+          <div class="np-stat-box">
+            <div class="np-stat-num">100%</div>
+            <div class="np-stat-label">Containerized Runtime</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">Port 80</div>
+            <div class="np-stat-label">Standard HTTP Gateway</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">Zero</div>
+            <div class="np-stat-label">Backend Port Exposure</div>
+          </div>
+
+          <div class="np-section-tag" style="margin-top: 1.8rem;">Architecture Stack</div>
+          <div class="tech-pill-list">
+            <span class="tech-pill">Nginx</span>
+            <span class="tech-pill">Node.js</span>
+            <span class="tech-pill">Docker</span>
+            <span class="tech-pill">Docker Compose</span>
+            <span class="tech-pill">AWS EC2</span>
+            <span class="tech-pill">AWS SSM</span>
+            <span class="tech-pill">Express.js</span>
+            <span class="tech-pill">Linux UFW</span>
+          </div>
+        </aside>
+
+
+        <!-- CENTER COLUMN: Main Case Study & Step-by-Step Hands-On Guide -->
+        <main class="np-col-center">
+
+          <!-- Case Study Title Header -->
+          <div class="np-section-tag">DevOps Case Study &amp; Deployment Manual</div>
+          <h2 class="np-article-title">Nginx Reverse Proxy &amp; Node.js Application Deployment on <em>AWS EC2</em></h2>
+
+          <div class="np-lead-deck">
+            Complete operational guide and real-world deployment architecture for containerizing a Node.js application, setting up Nginx as a reverse proxy, orchestrating multi-container services with Docker Compose, and securing network access on AWS EC2.
+          </div>
+
+          <div class="np-byline">
+            <span>By Kishan Kalandoor · Software Engineer &amp; Researcher</span>
+            <span>Published 2026 · kishankalandoor.com</span>
+          </div>
+
+          <!-- ARCHITECTURE FLOW DIAGRAM (NGINX BLOG DIAGRAM) -->
+          <section id="architecture-flow" style="margin-bottom: 2.2rem;">
+            <div class="np-subheading" style="font-size: 1.4rem; margin-top: 0;">Architecture Flow Diagram — How It Works</div>
+            <p class="np-body">
+              The high-level system architecture below illustrates how incoming HTTP web requests from public clients pass through the Nginx reverse proxy on standard port 80 and are securely routed to the containerized Node.js backend running on internal port 3000 within AWS EC2.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/ngin_blog.png')">
+                <img src="./images/nodeapp/ngin_blog.png" alt="Architecture Diagram: How Nginx Reverse Proxy Works for Node.js Application Deployment" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>System Architecture Diagram — Client Request Routing via Nginx Reverse Proxy (Port 80 → Port 3000)</span>
+                <span class="np-fig-badge">System Topology</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- PROBLEM STATEMENT -->
+          <section id="problem-statement">
+            <div class="np-subheading" style="font-size: 1.4rem;">Problem Statement</div>
+            <p class="np-body">
+              Deploying a Node.js application directly on a cloud server introduced several operational and security challenges. The application was exposed through its application port, lacked a production-ready reverse proxy, required manual deployment steps, and had no standardized deployment process. A robust architecture was needed to securely expose the application, simplify deployments, and improve maintainability using Docker and Nginx.
+            </p>
+
+            <div class="np-pull-quote">
+              "A production-grade reverse proxy shields internal backend microservices from direct public access while streamlining SSL termination and traffic routing."
+            </div>
+          </section>
+
+          <!-- CHALLENGES -->
+          <section id="challenges">
+            <div class="np-subheading" style="font-size: 1.4rem;">Challenges</div>
+
+            <p class="np-body"><strong>1. Manual Application Deployment</strong><br />
+              Deploying the Node.js application required manually uploading project files, installing dependencies, building Docker images, and starting containers. This process was repetitive and prone to configuration errors.
+            </p>
+
+            <p class="np-body"><strong>2. Direct Exposure of Application Port</strong><br />
+              The application was initially accessed directly through <strong>port 3000</strong>, exposing the backend service to the public internet. This approach reduced security and was not suitable for production deployments.
+            </p>
+
+            <p class="np-body"><strong>3. Reverse Proxy Configuration</strong><br />
+              A production-grade reverse proxy was required to forward incoming HTTP requests to the Node.js application while preserving client headers and hiding internal application ports. Configuring Nginx correctly alongside Docker containers was a key challenge.
+            </p>
+
+            <p class="np-body"><strong>4. Container Orchestration</strong><br />
+              Managing multiple containers manually became difficult as the application architecture expanded. Coordinating the Node.js application and the Nginx reverse proxy required a reliable orchestration solution with automatic startup, networking, and restart policies.
+            </p>
+
+            <p class="np-body"><strong>5. Server Configuration and Network Access</strong><br />
+              The deployment required proper configuration of AWS EC2 networking, inbound security group rules, Docker installation, firewall management, and troubleshooting issues such as SSH access, Docker services, and incorrect Nginx configurations.
+            </p>
+          </section>
+
+          <!-- PREFERRED SOLUTION -->
+          <section id="solution">
+            <div class="np-subheading" style="font-size: 1.4rem;">Preferred Solution</div>
+
+            <p class="np-body"><strong>1. Containerized Node.js Deployment</strong><br />
+              I deployed the Node.js application as a Docker container, creating a consistent runtime environment across development and production. Containerization simplified dependency management, improved portability, and reduced environment-specific issues.
+            </p>
+
+            <p class="np-body"><strong>2. Nginx Reverse Proxy Architecture</strong><br />
+              I implemented <strong>Nginx</strong> as a reverse proxy to receive incoming HTTP requests on <strong>port 80</strong> and securely forward traffic to the internal Node.js application running on <strong>port 3000</strong>. This architecture hid backend services from direct public access while providing a production-ready entry point.
+            </p>
+
+            <p class="np-body"><strong>3. Docker Compose for Multi-Container Management</strong><br />
+              I used <strong>Docker Compose</strong> to orchestrate the Node.js application and Nginx containers. This enabled automated service startup, internal container networking, dependency management, and automatic restart policies through a single deployment command.
+            </p>
+
+            <p class="np-body"><strong>4. Secure Server Configuration</strong><br />
+              I configured AWS EC2 security groups to allow HTTP traffic while ensuring proper Docker networking and firewall settings. I also resolved deployment issues related to SSH connectivity, Docker services, and reverse proxy configuration to ensure reliable production access.
+            </p>
+
+            <p class="np-body"><strong>5. Production-Ready Deployment Workflow</strong><br />
+              The final deployment workflow consisted of uploading the application to EC2, building Docker images, starting services with Docker Compose, configuring Nginx as the reverse proxy, and exposing the application through the server's public IP over standard HTTP. This provided a repeatable, maintainable, and scalable deployment process.
+            </p>
+          </section>
+
+          <!-- OUTCOME -->
+          <section id="outcome">
+            <div class="np-subheading" style="font-size: 1.4rem;">Outcome</div>
+            <div class="np-callout" style="border-color: #009639; background: #f4fbf6;">
+              <div class="np-callout-title" style="color: #009639;">⚡ Resilient Production Architecture Delivered</div>
+              <p class="np-body" style="margin-bottom:0;">
+                The proposed deployment architecture delivered a secure and production-ready Node.js hosting environment. By combining Docker, Docker Compose, and Nginx Reverse Proxy on AWS EC2, the application became easier to deploy, simpler to manage, more secure by hiding backend services, and readily scalable for future enhancements.
+              </p>
+            </div>
+          </section>
+
+
+          <hr style="border: none; border-top: 2px double var(--ink); margin: 3rem 0;" />
+
+
+          <!-- HANDS-ON STEP-BY-STEP DEPLOYMENT GUIDE -->
+          <div class="np-section-tag">Hands-On Implementation Guide</div>
+          <h2 class="np-article-title" style="font-size: 2.2rem;">Step-by-Step <em>Nginx &amp; Node.js</em> Deployment Guide</h2>
+          <p class="np-body">
+            Below is the step-by-step technical walkthrough demonstrating initial server setup, Docker containerization, firewall troubleshooting via AWS Session Manager, Nginx reverse proxy configuration, and multi-container orchestration using Docker Compose.
+          </p>
+
+          <!-- STEP 1 -->
+          <section id="step-1">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 1</span> Default Nginx Installation &amp; AWS EC2 Server Setup
+            </h3>
+            <p class="np-body">
+              Provision an AWS EC2 Ubuntu instance and configure security group rules to allow HTTP (port 80) and HTTPS (port 443) traffic. Install Nginx using <code>sudo apt install nginx</code>, start the service, and verify the default Nginx welcome page on the server's public IP.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image1.png')">
+                <img src="./images/nodeapp/image1.png" alt="Figure 1: AWS EC2 Server Public IP Verification" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS EC2 Instance Details — Verification of Public IPv4 Address</span>
+                <span class="np-fig-badge">Fig. 1</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image2.png')">
+                <img src="./images/nodeapp/image2.png" alt="Figure 2: Starting Nginx Service on EC2" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Server Terminal — Executing sudo systemctl start nginx</span>
+                <span class="np-fig-badge">Fig. 2</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image3.png')">
+                <img src="./images/nodeapp/image3.png" alt="Figure 3: Default Nginx Welcome Page on Public IP" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Nginx Default Webpage — Public IP Verification over HTTP Port 80</span>
+                <span class="np-fig-badge">Fig. 3</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image4.png')">
+                <img src="./images/nodeapp/image4.png" alt="Figure 4: Inspecting Nginx Access and Error Logs" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Nginx Log Inspection — Reviewing /var/log/nginx/access.log &amp; error.log</span>
+                <span class="np-fig-badge">Fig. 4</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 2 -->
+          <section id="step-2">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 2</span> Local Node.js Application Verification &amp; Project Upload
+            </h3>
+
+            <p class="np-body">
+              Test the Node.js backend application locally on <code>http://localhost:3000</code>. Compress the project source into <code>node_app.zip</code>, upload it to the AWS EC2 instance, and extract it using <code>sudo unzip node_app.zip</code>.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image5.png')">
+                <img src="./images/nodeapp/image5.png" alt="Figure 5: Node.js Backend Application Overview" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Node.js Backend Microservice — Environment &amp; Port 3000 Definition</span>
+                <span class="np-fig-badge">Fig. 5</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image6.png')">
+                <img src="./images/nodeapp/image6.png" alt="Figure 6: Running Node.js Application Locally" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Local Testing — npm start running Node.js server locally</span>
+                <span class="np-fig-badge">Fig. 6</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image7.png')">
+                <img src="./images/nodeapp/image7.png" alt="Figure 7: Verifying Application Response on localhost:3000" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Browser Output — http://localhost:3000 Active Verification</span>
+                <span class="np-fig-badge">Fig. 7</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image8.png')">
+                <img src="./images/nodeapp/image8.png" alt="Figure 8: Uploading project archive node_app.zip to EC2" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Project Deployment — Uploading node_app.zip to AWS EC2 Instance</span>
+                <span class="np-fig-badge">Fig. 8</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image9.png')">
+                <img src="./images/nodeapp/image9.png" alt="Figure 9: Installing unzip utility on EC2" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Server Utilities — Installing unzip with sudo apt install unzip</span>
+                <span class="np-fig-badge">Fig. 9</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image10.png')">
+                <img src="./images/nodeapp/image10.png" alt="Figure 10: Extracting node_app.zip on server" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Archive Extraction — Unzipping Project Files into Repository Directory</span>
+                <span class="np-fig-badge">Fig. 10</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 3 -->
+          <section id="step-3">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 3</span> Docker Image Build &amp; Direct Port 3000 Exposure Test
+            </h3>
+
+            <p class="np-body">
+              Build the Node.js application Docker image using <code>docker build -t nodeapp .</code>. Initially run the container exposing port 3000 directly, update AWS EC2 Security Group inbound rules to allow custom TCP port 3000, and verify public access at <code>http://&lt;EC2-IP&gt;:3000/</code>.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Bash — Docker Image Construction</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code># Build Node.js application container image
+docker build -t nodeapp .
+
+# Check active container process status
+docker ps</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image11.png')">
+                <img src="./images/nodeapp/image11.png" alt="Figure 11: Building Docker Image nodeapp" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Build — Executing docker build -t nodeapp .</span>
+                <span class="np-fig-badge">Fig. 11</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image12.png')">
+                <img src="./images/nodeapp/image12.png" alt="Figure 12: Checking ufw firewall status" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Firewall Audit — Inspecting ufw status on Ubuntu</span>
+                <span class="np-fig-badge">Fig. 12</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image13.png')">
+                <img src="./images/nodeapp/image13.png" alt="Figure 13: Executing docker ps to verify running container" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Container Process — Running docker ps to verify node-app container</span>
+                <span class="np-fig-badge">Fig. 13</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image14.png')">
+                <img src="./images/nodeapp/image14.png" alt="Figure 14: Verifying Node.js container process" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Container Inspection — Active Node.js Application Process</span>
+                <span class="np-fig-badge">Fig. 14</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image15.png')">
+                <img src="./images/nodeapp/image15.png" alt="Figure 15: Allowing Port 3000 Inbound Rule in AWS Security Group" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS Security Group — Adding Inbound Rule for Custom TCP Port 3000</span>
+                <span class="np-fig-badge">Fig. 15</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image16.png')">
+                <img src="./images/nodeapp/image16.png" alt="Figure 16: Security Group Inbound Rules Confirmation" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Security Group Inbound Rules — Active Port 3000 Public Access</span>
+                <span class="np-fig-badge">Fig. 16</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image17.png')">
+                <img src="./images/nodeapp/image17.png" alt="Figure 17: Direct Public IP Port 3000 Verification" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Direct Access Verification — Accessing http://13.234.226.144:3000/</span>
+                <span class="np-fig-badge">Fig. 17</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 4 -->
+          <section id="step-4">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 4</span> AWS EC2 Troubleshooting — UFW Lockout &amp; AWS SSM Recovery
+            </h3>
+
+            <p class="np-body">
+              During firewall configuration, enabling <code>ufw</code> blocked SSH access on port 22. To resolve this without losing access or recreating the instance, utilize <strong>AWS Systems Manager (SSM) Session Manager</strong> to connect directly to the instance via AWS Console, disable the conflicting firewall rule, force stop conflicting Docker images, and stop the host Nginx service (<code>sudo systemctl stop nginx</code>).
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image18.png')">
+                <img src="./images/nodeapp/image18.png" alt="Figure 18: Identifying UFW SSH Lockout Issue" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Troubleshooting — UFW Enabled Blocking SSH Connection</span>
+                <span class="np-fig-badge">Fig. 18</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image19.png')">
+                <img src="./images/nodeapp/image19.png" alt="Figure 19: AWS Session Manager Console Interface" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS SSM Session Manager — Connecting to EC2 Shell via Browser</span>
+                <span class="np-fig-badge">Fig. 19</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image20.png')">
+                <img src="./images/nodeapp/image20.png" alt="Figure 20: Initiating AWS SSM Session" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Session Manager Shell — Root Terminal Session Established</span>
+                <span class="np-fig-badge">Fig. 20</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image21.png')">
+                <img src="./images/nodeapp/image21.png" alt="Figure 21: Resolving SSH access and stopping conflicting Docker processes" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>SSH Resolution — Disabling UFW Rule &amp; Restoring Docker Management</span>
+                <span class="np-fig-badge">Fig. 21</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image22.png')">
+                <img src="./images/nodeapp/image22.png" alt="Figure 22: Force Stopping Conflicting Docker Containers" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Container Cleanup — Force Stopping Conflicting Containers</span>
+                <span class="np-fig-badge">Fig. 22</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 5 -->
+          <section id="step-5">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 5</span> Nginx Reverse Proxy Architecture &amp; Docker Compose Specs
+            </h3>
+
+            <p class="np-body">
+              Create the Nginx reverse proxy configuration (<code>nginx/nginx.conf</code>) to listen on port 80 and forward traffic to the internal <code>app:3000</code> upstream. Orchestrate both Node.js and Nginx services using <code>docker-compose.yml</code>.
+            </p>
+
+            <div class="np-subheading">A. Nginx Reverse Proxy Configuration (<code>nginx/nginx.conf</code>)</div>
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Nginx — nginx/nginx.conf</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>upstream app {
+    server app:3000;
+}
+
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://app;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre>
+            </div>
+
+            <div class="np-subheading">B. Multi-Container Orchestration (<code>docker-compose.yml</code>)</div>
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>YAML — docker-compose.yml</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: node-app
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    restart: unless-stopped</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image23.png')">
+                <img src="./images/nodeapp/image23.png" alt="Figure 23: Stopping Host Nginx Service" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Host Nginx Cleanup — Running sudo systemctl stop nginx to free Port 80</span>
+                <span class="np-fig-badge">Fig. 23</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image24.png')">
+                <img src="./images/nodeapp/image24.png" alt="Figure 24: Editing nginx.conf configuration file" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Nginx Config — Setting Up Upstream Proxy Pass to app:3000</span>
+                <span class="np-fig-badge">Fig. 24</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image25.png')">
+                <img src="./images/nodeapp/image25.png" alt="Figure 25: Configuring docker-compose.yml for Nginx and Node.js" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Docker Compose Config — Multi-Container Definition (Node.js &amp; Nginx)</span>
+                <span class="np-fig-badge">Fig. 25</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image26.png')">
+                <img src="./images/nodeapp/image26.png" alt="Figure 26: Rebuilding Docker Compose Stack" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Stack Rebuild — Cleaning Stale Containers &amp; Preparing Compose Build</span>
+                <span class="np-fig-badge">Fig. 26</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 6 -->
+          <section id="step-6">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 6</span> Deploying Stack &amp; Public IP Verification over Standard Port 80
+            </h3>
+
+            <p class="np-body">
+              Launch the complete orchestrated stack using <code>docker-compose up -d</code>. Verify container health with <code>docker ps</code>, and test public access on standard HTTP port 80 via the server's public IP address.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Bash — Deploying Multi-Container Stack</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code># Start Node.js application and Nginx reverse proxy containers in detached mode
+docker-compose up -d
+
+# Verify container status
+docker ps</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image27.png')">
+                <img src="./images/nodeapp/image27.png" alt="Figure 27: Executing docker-compose up -d" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Stack Launch — Executing docker-compose up -d in Terminal</span>
+                <span class="np-fig-badge">Fig. 27</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image28.png')">
+                <img src="./images/nodeapp/image28.png" alt="Figure 28: Verifying running container status" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Status Audit — Verifying node-app and nginx-proxy Containers</span>
+                <span class="np-fig-badge">Fig. 28</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/nodeapp/image29.png')">
+                <img src="./images/nodeapp/image29.png" alt="Figure 29: Final Application Verification via Nginx Reverse Proxy over Port 80" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Final Verification — Accessing Node.js App via Nginx Reverse Proxy on Port 80</span>
+                <span class="np-fig-badge">Fig. 29</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-callout" style="border-color: #2da44e; background: #f6fef9; box-shadow: 4px 4px 0 #2da44e;">
+              <div class="np-callout-title" style="color: #2da44e;">✅ Production Reverse Proxy Verified</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>Deployment is fully functional!</strong> The Nginx reverse proxy seamlessly receives HTTP traffic on standard port 80 and forwards requests to the internal Node.js container on port 3000 while keeping backend application ports entirely hidden from the public internet.
+              </p>
+            </div>
+          </section>
+
+        </main>
+
+
+        <!-- RIGHT COLUMN: Command Reference & Best Practices -->
+        <aside class="np-col-right">
+          <div class="np-section-tag">Quick Reference</div>
+
+          <div class="np-subheading" style="margin-top:0;">Essential Commands</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Build Node.js Image:</strong></p>
+          <div class="np-quick-cmd">docker build -t nodeapp .</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Start Stack in Detached Mode:</strong></p>
+          <div class="np-quick-cmd">docker-compose up -d</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Inspect Running Containers:</strong></p>
+          <div class="np-quick-cmd">docker-compose ps</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Stream Nginx Proxy Logs:</strong></p>
+          <div class="np-quick-cmd">docker logs nginx-proxy -f</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Stop System Host Nginx:</strong></p>
+          <div class="np-quick-cmd">sudo systemctl stop nginx</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>AWS SSM Terminal Session:</strong></p>
+          <div class="np-quick-cmd">aws ssm start-session --target &lt;instance-id&gt;</div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">Deployment Checklist</div>
+          <ul class="np-body" style="font-size: 0.78rem; padding-left: 1rem; line-height: 1.6;">
+            <li>Hide internal port 3000 from public internet</li>
+            <li>Map Nginx proxy volume <code>:ro</code> read-only</li>
+            <li>Configure <code>X-Forwarded-For</code> headers</li>
+            <li>Set <code>restart: unless-stopped</code> policy</li>
+            <li>Verify port 80 open in AWS Security Group</li>
+            <li>Audit firewall rules before <code>ufw enable</code></li>
+          </ul>
+
+          <div class="np-stat-box" style="margin-top: 2.5rem; background: var(--paper);">
+            <div class="np-stat-label">Published By</div>
+            <div class="np-small-head" style="margin: 0.4rem 0;">Kishan Kalandoor</div>
+            <p class="np-body" style="font-size: 0.7rem; margin: 0;">Software Engineer &amp; Researcher</p>
+          </div>
+        </aside>
+
+      </div> <!-- END THREE-COLUMN GRID -->
+
+    </div> <!-- END CONTAINER -->
+  </div>
+
+
+  <!-- LIGHTBOX MODAL FOR ENLARGING IMAGES -->
+  <div class="np-lightbox" id="np-lightbox" onclick="closeLightbox()">
+    <span class="np-lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="np-lightbox-img" id="np-lightbox-img" src="" alt="Enlarged Screenshot" />
+  </div>
+
+
+  <!-- SCRIPT FOR LIGHTBOX & COPY COMMANDS -->
+  <script>
+    function openLightbox(src) {
+      const lightbox = document.getElementById('np-lightbox');
+      const img = document.getElementById('np-lightbox-img');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('np-lightbox');
+      lightbox.classList.remove('active');
+    }
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const codeText = pre.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#009639';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="./javascript/portfolio.js" defer></script>
+</body>
+
+</html>

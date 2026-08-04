@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Primary SEO -->
+  <title>Terraform IaC &amp; Cloud Infrastructure Modernization Guide — The Engineer Gazette</title>
+  <meta name="description"
+    content="Complete operational guide and enterprise case study for Terraform Infrastructure as Code (IaC), zero-trust AWS networking, container auto-scaling, and AWS EC2 provisioning." />
+  <meta name="author" content="Kishan Kalandoor" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/portfolio.css" />
+
+  <style>
+    /* ─── NEWSPAPER THEME CUSTOM EXTENSIONS FOR TERRAFORM GAZETTE ─── */
+    .tf-page {
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 5.5rem;
+      min-height: 100vh;
+    }
+
+    .np-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+    }
+
+    .np-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--cream);
+    }
+
+    .np-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .np-back-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateX(-3px);
+    }
+
+    .np-edition-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: #844fba;
+      color: var(--white);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* Masthead Header */
+    .np-header {
+      text-align: center;
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.8rem 1rem;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .np-date-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(10, 10, 10, 0.15);
+    }
+
+    .np-masthead {
+      font-family: var(--ff-serif);
+      font-size: clamp(2.8rem, 6.5vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+
+    .np-masthead em {
+      font-style: italic;
+      color: #844fba;
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .np-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.8rem;
+    }
+
+    /* Grid Layout */
+    .np-main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      border-left: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .np-col-left {
+      border-right: 1px solid var(--ink);
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    .np-col-center {
+      border-right: 1px solid var(--ink);
+      padding: 2.2rem 2.2rem;
+    }
+
+    .np-col-right {
+      padding: 2rem 1.4rem;
+      background: rgba(237, 232, 220, 0.3);
+    }
+
+    /* Section Components */
+    .np-section-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #844fba;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .np-section-tag::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #844fba;
+      opacity: 0.3;
+    }
+
+    .np-article-title {
+      font-family: var(--ff-serif);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .np-article-title em {
+      font-style: italic;
+      color: #844fba;
+      font-weight: 400;
+    }
+
+    .np-lead-deck {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #333;
+      font-weight: 400;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px dashed var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 1.8rem;
+    }
+
+    .np-byline {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Paragraphs & Text */
+    .np-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #222;
+      margin-bottom: 1.2rem;
+    }
+
+    .np-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .np-step-heading {
+      font-family: var(--ff-serif);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .np-step-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--ff-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .np-subheading {
+      font-family: var(--ff-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    /* Pull Quotes & Callouts */
+    .np-pull-quote {
+      font-family: var(--ff-serif);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 1.2rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .np-callout {
+      border: 1px solid var(--ink);
+      background: #fffdf9;
+      padding: 1.2rem 1.4rem;
+      margin: 1.8rem 0;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .np-callout-title {
+      font-family: var(--ff-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #844fba;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Code Blocks */
+    .np-code-block {
+      background: #0f1419;
+      color: #e6edf3;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      margin: 1.4rem 0 1.8rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .np-code-header {
+      background: #161b22;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      font-family: var(--ff-sans);
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .np-code-copy {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.65rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .np-code-copy:hover {
+      background: #844fba;
+      color: var(--white);
+      border-color: #844fba;
+    }
+
+    .np-code-block pre {
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Newspaper Figures & Images */
+    .np-figure {
+      margin: 2rem 0;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      padding: 0.7rem;
+      box-shadow: 4px 4px 0px rgba(10,10,10,0.8);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .np-figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0px #844fba;
+    }
+
+    .np-img-box {
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .np-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .np-img-box:hover img {
+      opacity: 0.92;
+      transform: scale(1.01);
+    }
+
+    .np-fig-caption {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .np-fig-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* Sidebar Components */
+    .np-toc {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .np-toc li {
+      margin-bottom: 0.6rem;
+    }
+
+    .np-toc a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .np-toc a:hover {
+      color: #844fba;
+      border-left-color: #844fba;
+      background: rgba(132, 79, 186, 0.08);
+      padding-left: 0.9rem;
+    }
+
+    .np-stat-box {
+      text-align: center;
+      padding: 1.2rem 0.8rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      margin-bottom: 1.2rem;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .np-stat-num {
+      font-family: var(--ff-serif);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #844fba;
+      line-height: 1;
+    }
+
+    .np-stat-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-top: 0.3rem;
+    }
+
+    .np-quick-cmd {
+      background: #0f1419;
+      color: #b392f0;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+
+    .tech-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+    }
+
+    .tech-pill {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--ink);
+      background: var(--white);
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Modal / Lightbox for Images */
+    .np-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .np-lightbox.active {
+      display: flex;
+    }
+
+    .np-lightbox-img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border: 2px solid var(--white);
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      border-radius: 4px;
+    }
+
+    .np-lightbox-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      font-size: 2rem;
+      color: var(--white);
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: background 0.2s ease;
+    }
+
+    .np-lightbox-close:hover {
+      background: #844fba;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1100px) {
+      .np-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .np-col-left, .np-col-center, .np-col-right {
+        border-right: none;
+        border-bottom: 1px solid var(--ink);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .tf-page { padding-top: 4.5rem; }
+      .np-container { padding: 1.2rem 1rem 4rem; max-width: 100%; }
+      .np-header { padding: 1.4rem 0.8rem; }
+      .np-masthead { font-size: clamp(1.8rem, 6.5vw, 3rem); }
+      .np-date-line { flex-direction: column; gap: 0.35rem; text-align: center; font-size: 0.62rem; }
+      .np-article-title { font-size: clamp(1.4rem, 5vw, 2.2rem); line-height: 1.2; }
+      .np-lead-deck { font-size: 0.85rem; line-height: 1.6; }
+      .np-byline { flex-direction: column; gap: 0.35rem; text-align: center; }
+      .np-back-bar { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+      .np-back-btn { width: 100%; text-align: center; justify-content: center; }
+      .np-edition-badge { text-align: center; display: inline-block; align-self: center; }
+      .np-step-heading { font-size: 1.25rem; flex-wrap: wrap; gap: 0.4rem; margin-top: 2rem; }
+      .np-code-block { margin: 1rem 0; border-radius: 4px; width: 100%; }
+      .np-code-block pre { padding: 0.8rem 0.9rem; font-size: 0.74rem; line-height: 1.5; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .np-quick-cmd { font-size: 0.68rem; padding: 0.5rem 0.6rem; word-break: break-all; }
+      .np-img-box { margin: 1rem 0; }
+      .np-img-box img { max-height: 360px; object-fit: contain; }
+      .np-fig-caption { flex-direction: column; align-items: flex-start; gap: 0.4rem; font-size: 0.65rem; }
+      .np-callout { padding: 1rem 1.1rem; box-shadow: 3px 3px 0px var(--ink); }
+      .np-pull-quote { font-size: 1.15rem; padding: 1rem 0.6rem; margin: 1.5rem 0; }
+      .np-toc { background: rgba(255, 255, 255, 0.5); border: 1px solid var(--ink); border-radius: 6px; padding: 0.8rem; }
+      .np-stat-num { font-size: 2rem; }
+    }
+
+    @media (max-width: 480px) {
+      .np-container { padding: 0.8rem 0.6rem 3rem; }
+      .np-header { padding: 1rem 0.4rem; }
+      .np-masthead { font-size: 1.6rem; }
+      .np-body { font-size: 0.84rem; line-height: 1.65; }
+      .np-code-block pre { font-size: 0.7rem; padding: 0.7rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor-follower"><span id="cursor-text"></span></div>
+
+  <!-- FLOATING NAVIGATION BAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo" aria-label="Kishan Kalandoor">
+      <img src="./logo-transparent.png" alt="Kishan Kalandoor Logo" class="nav-logo-img" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#newspaper">About</a></li>
+      <li><a href="index.html#projects">Work</a></li>
+      <li><a href="index.html#blog">Blog</a></li>
+      <li><a href="index.html#research">Research</a></li>
+      <li><a href="index.html#experience">Experience</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <img src="./logo-white.png" alt="KK" class="mm-logo" />
+    <a href="index.html#newspaper" class="mm-link">About</a>
+    <a href="index.html#projects" class="mm-link">Work</a>
+    <a href="index.html#blog" class="mm-link">Blog</a>
+    <a href="index.html#research" class="mm-link">Research</a>
+    <a href="index.html#experience" class="mm-link">Experience</a>
+    <a href="index.html#contact" class="mm-link">Contact</a>
+  </div>
+
+  <div class="tf-page">
+    <div class="np-container">
+
+      <!-- TOP BACK BAR -->
+      <div class="np-back-bar">
+        <a href="index.html#blog" class="np-back-btn">← Back to Gazette</a>
+        <span class="np-edition-badge">Edition Vol. IV · IaC &amp; Cloud Modernization</span>
+      </div>
+
+      <!-- MASTHEAD HEADER -->
+      <header class="np-header">
+        <div class="np-date-line">
+          <span>Est. 2022 · NMAMIT, Nitte University</span>
+          <span>kishankalandoor.com</span>
+          <span>Infrastructure as Code · 2026</span>
+        </div>
+        <h1 class="np-masthead">The Terraform <em>Gazette</em></h1>
+        <p class="np-sub">Infrastructure as Code, Zero-Trust AWS Networking &amp; Modern SaaS Cloud Orchestration</p>
+      </header>
+
+      <!-- THREE-COLUMN NEWSPAPER GRID -->
+      <div class="np-main-grid">
+
+        <!-- LEFT COLUMN: Article Outline & Quick Stats -->
+        <aside class="np-col-left">
+          <div class="np-section-tag">Article Outline</div>
+          <ul class="np-toc">
+            <li><a href="#problem-statement">1. Problem Statement</a></li>
+            <li><a href="#challenges">2. Key Challenges</a></li>
+            <li><a href="#solution">3. Preferred Solution</a></li>
+            <li><a href="#outcome">4. System Outcome</a></li>
+            <li><a href="#step-1">5. Step 1: IAM &amp; Credentials</a></li>
+            <li><a href="#step-2">6. Step 2: AWS CLI &amp; Terraform</a></li>
+            <li><a href="#step-3">7. Step 3: HCL main.tf Code</a></li>
+            <li><a href="#step-4">8. Step 4: Init, Plan &amp; Apply</a></li>
+            <li><a href="#step-5">9. Step 5: AWS EC2 Verification</a></li>
+          </ul>
+
+          <div class="np-section-tag">Impact Metrics</div>
+          <div class="np-stat-box">
+            <div class="np-stat-num">90%</div>
+            <div class="np-stat-label">Faster Provisioning</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">100%</div>
+            <div class="np-stat-label">Version Controlled</div>
+          </div>
+
+          <div class="np-stat-box">
+            <div class="np-stat-num">Zero</div>
+            <div class="np-stat-label">Manual Drift</div>
+          </div>
+
+          <div class="np-section-tag" style="margin-top: 1.8rem;">Architecture Stack</div>
+          <div class="tech-pill-list">
+            <span class="tech-pill">Terraform</span>
+            <span class="tech-pill">AWS EC2</span>
+            <span class="tech-pill">AWS IAM</span>
+            <span class="tech-pill">AWS VPC</span>
+            <span class="tech-pill">Amazon ECS</span>
+            <span class="tech-pill">API Gateway</span>
+            <span class="tech-pill">AWS WAF</span>
+            <span class="tech-pill">ElastiCache</span>
+            <span class="tech-pill">AWS Cloud Map</span>
+            <span class="tech-pill">MongoDB Atlas</span>
+          </div>
+        </aside>
+
+
+        <!-- CENTER COLUMN: Main Case Study & Step-by-Step Hands-On Guide -->
+        <main class="np-col-center">
+
+          <!-- Case Study Title Header -->
+          <div class="np-section-tag">DevOps Case Study &amp; Technical Manual</div>
+          <h2 class="np-article-title">Cloud Infrastructure Modernization for an <em>Enterprise SaaS</em> Platform</h2>
+
+          <div class="np-lead-deck">
+            Complete operational guide and real-world case study for architecting resilient AWS cloud infrastructure using HashiCorp Terraform (Infrastructure as Code), zero-trust VPC security, container auto-scaling, and automated EC2 provisioning.
+          </div>
+
+          <div class="np-byline">
+            <span>By Kishan Kalandoor · Software Engineer &amp; Researcher</span>
+            <span>Published 2026 · kishankalandoor.com</span>
+          </div>
+
+          <!-- PROBLEM STATEMENT -->
+          <section id="problem-statement">
+            <div class="np-subheading" style="font-size: 1.4rem; margin-top: 0;">Problem Statement</div>
+            <p class="np-body">
+              As the platform expanded, its existing cloud infrastructure struggled to meet increasing business demands. Infrastructure provisioning was manual and time-consuming, application scaling was inefficient and costly, backend services required stronger network isolation, and communication between an increasing number of microservices became difficult to manage. The platform also required safer deployment strategies to support continuous delivery without impacting production workloads.
+            </p>
+
+            <div class="np-pull-quote">
+              "Infrastructure as Code transforms manual, error-prone cloud operations into an automated, version-controlled, self-documenting engineering workflow."
+            </div>
+          </section>
+
+          <!-- CHALLENGES -->
+          <section id="challenges">
+            <div class="np-subheading" style="font-size: 1.4rem;">Challenges</div>
+
+            <p class="np-body"><strong>1. Manual Infrastructure Provisioning</strong><br />
+              Cloud resources were provisioned manually, making deployments slow, error-prone, and difficult to reproduce. Maintaining consistency across development, staging, and production environments became increasingly challenging.
+            </p>
+
+            <p class="np-body"><strong>2. Inefficient Application Scaling</strong><br />
+              Application workloads fluctuated significantly throughout the day. Static infrastructure either resulted in underutilized resources during low traffic or insufficient capacity during peak demand, increasing operational costs and reducing performance.
+            </p>
+
+            <p class="np-body"><strong>3. Strengthening Network Security</strong><br />
+              Backend services required stronger isolation from the public internet. Exposing multiple services publicly increased the attack surface and complicated security management.
+            </p>
+
+            <p class="np-body"><strong>4. Microservice Communication Complexity</strong><br />
+              As the application evolved into a microservices architecture, secure service discovery, caching, and asynchronous communication became increasingly complex, impacting scalability and maintainability.
+            </p>
+
+            <p class="np-body"><strong>5. Safe Deployment Strategy</strong><br />
+              The platform required isolated staging and production environments to validate new releases before deployment, minimizing operational risks and ensuring high availability.
+            </p>
+          </section>
+
+          <!-- PREFERRED SOLUTION -->
+          <section id="solution">
+            <div class="np-subheading" style="font-size: 1.4rem;">Preferred Solution</div>
+
+            <p class="np-body"><strong>1. Infrastructure as Code with Terraform</strong><br />
+              I proposed implementing Infrastructure as Code (IaC) using Terraform to provision and manage the complete AWS infrastructure. This approach enabled automated, repeatable, version-controlled deployments while ensuring consistency across all environments.
+            </p>
+
+            <p class="np-body"><strong>2. Auto-Scaling Container Platform</strong><br />
+              I designed a scalable containerized architecture using Amazon ECS (EC2 Launch Type) integrated with Auto Scaling Groups, Launch Templates, and ECS Capacity Providers. This allowed compute resources to scale dynamically based on workload demand, improving both performance and cost efficiency.
+            </p>
+
+            <p class="np-body"><strong>3. Zero-Trust Network Architecture</strong><br />
+              To enhance security, I recommended a zero-trust architecture where backend services remained entirely within private VPC subnets. Public requests would pass through AWS API Gateway, VPC Links, and internal Application Load Balancers, while AWS WAF and AWS Lambda JWT Authorizers provided request filtering and authentication before traffic reached internal services.
+            </p>
+
+            <p class="np-body"><strong>4. Reliable Microservice Communication</strong><br />
+              For secure communication between services, I proposed AWS Cloud Map for private DNS-based service discovery and Amazon ElastiCache (Redis) for distributed caching and asynchronous task processing. This improved application responsiveness, scalability, and inter-service reliability.
+            </p>
+
+            <p class="np-body"><strong>5. Managed Database with Environment Isolation</strong><br />
+              I recommended MongoDB Atlas as the managed document database, maintaining separate staging and production environments. This enabled safe testing, simplified database operations, and supported reliable production deployments without affecting live users.
+            </p>
+          </section>
+
+          <!-- OUTCOME -->
+          <section id="outcome">
+            <div class="np-subheading" style="font-size: 1.4rem;">Outcome</div>
+            <div class="np-callout" style="border-color: #844fba; background: #faf6ff;">
+              <div class="np-callout-title" style="color: #844fba;">🚀 Modernized Enterprise Cloud Ecosystem</div>
+              <p class="np-body" style="margin-bottom:0;">
+                The proposed architecture delivers a modern, scalable, secure, and highly available cloud platform. By adopting Infrastructure as Code, automated scaling, zero-trust networking, managed services, and isolated deployment environments, the platform becomes easier to maintain, more resilient under varying workloads, and better prepared for future growth while optimizing operational costs.
+              </p>
+            </div>
+          </section>
+
+
+          <hr style="border: none; border-top: 2px double var(--ink); margin: 3rem 0;" />
+
+
+          <!-- HANDS-ON STEP-BY-STEP TERRAFORM GUIDE -->
+          <div class="np-section-tag">Hands-On Implementation Guide</div>
+          <h2 class="np-article-title" style="font-size: 2.2rem;">Step-by-Step <em>Terraform IaC</em> Provisioning</h2>
+          <p class="np-body">
+            Below is the step-by-step operational manual demonstrating how to configure IAM credentials, set up the Terraform CLI environment, write HashiCorp Configuration Language (HCL) specs, and provision an AWS EC2 instance cleanly with full console verification.
+          </p>
+
+          <!-- STEP 1 -->
+          <section id="step-1">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 1</span> AWS IAM User, Group &amp; Security Credentials Setup
+            </h3>
+            <p class="np-body">
+              Before running Terraform commands locally or on an EC2 management node, configure an AWS IAM user with programmatic access and administrator privileges to allow Terraform to interact with AWS APIs.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image1.png')">
+                <img src="./images/terraform/image1.png" alt="Figure 1: AWS IAM Users Dashboard Overview" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS IAM Console — Navigating to Users and Access Management</span>
+                <span class="np-fig-badge">Fig. 1</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image2.png')">
+                <img src="./images/terraform/image2.png" alt="Figure 2: Creating User & Adding to User Group" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>IAM User Creation — Assigning Username &amp; Group Governance</span>
+                <span class="np-fig-badge">Fig. 2</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image3.png')">
+                <img src="./images/terraform/image3.png" alt="Figure 3: Attaching AdministratorAccess Policy" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Permissions Setup — Attaching AdministratorAccess Policy</span>
+                <span class="np-fig-badge">Fig. 3</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image4.png')">
+                <img src="./images/terraform/image4.png" alt="Figure 4: Reviewing User Creation & Tags" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Review &amp; Create — Finalizing IAM User Configuration</span>
+                <span class="np-fig-badge">Fig. 4</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image5.png')">
+                <img src="./images/terraform/image5.png" alt="Figure 5: IAM Security Credentials Tab" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Security Credentials Tab — Generating Programmatic Access Keys</span>
+                <span class="np-fig-badge">Fig. 5</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image6.png')">
+                <img src="./images/terraform/image6.png" alt="Figure 6: Access Key Wizard Initiated" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Access Key Wizard — Requesting CLI &amp; IaC Authentication Tokens</span>
+                <span class="np-fig-badge">Fig. 6</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image7.png')">
+                <img src="./images/terraform/image7.png" alt="Figure 7: Selecting CLI Access Key Use Case" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Use Case Selection — Selecting Command Line Interface (CLI)</span>
+                <span class="np-fig-badge">Fig. 7</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image8.png')">
+                <img src="./images/terraform/image8.png" alt="Figure 8: Setting Description Tag for Access Key" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Tagging — Setting Access Key Tag Value for Terraform Admin</span>
+                <span class="np-fig-badge">Fig. 8</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image9.png')">
+                <img src="./images/terraform/image9.png" alt="Figure 9: Retrieving Access Key ID and Secret Access Key" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Access Key Credentials Generated — Access Key ID &amp; Secret Key</span>
+                <span class="np-fig-badge">Fig. 9</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image10.png')">
+                <img src="./images/terraform/image10.png" alt="Figure 10: Saving Access Credentials Confirmation" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Saving Credentials — Secure Storage of IAM Keys</span>
+                <span class="np-fig-badge">Fig. 10</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image11.png')">
+                <img src="./images/terraform/image11.png" alt="Figure 11: IAM User Overview and Active Access Keys" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>IAM User Active State — Verification of Active Administrator Access Key</span>
+                <span class="np-fig-badge">Fig. 11</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 2 -->
+          <section id="step-2">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 2</span> AWS CLI Configuration &amp; Terraform Installation
+            </h3>
+
+            <p class="np-body">
+              Configure AWS credentials locally or on your management server using <code>aws configure</code>, and install Terraform via HashiCorp's official Linux apt repository.
+            </p>
+
+            <div class="np-subheading">A. AWS CLI Credential Configuration</div>
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Terminal — AWS CLI Setup</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code>aws configure</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image12.png')">
+                <img src="./images/terraform/image12.png" alt="Figure 12: AWS CLI Configure Execution" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS CLI Configuration — Setting Access Key ID, Secret Key &amp; Region ap-south-1</span>
+                <span class="np-fig-badge">Fig. 12</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-subheading">B. Installing Terraform Binary on Ubuntu EC2</div>
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Bash — Ubuntu Terraform Package Installation</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code># 1. Update system repository indices
+sudo apt update
+
+# 2. Install repository prerequisites & import HashiCorp GPG key
+sudo apt install -y gnupg software-properties-common curl
+curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -
+
+# 3. Add HashiCorp official apt repository
+sudo apt-add-repository "deb https://apt.releases.hashicorp.com $(lsb_release -cs) main"
+sudo apt update
+
+# 4. Install Terraform CLI
+sudo apt install terraform
+
+# 5. Confirm binary version
+terraform -v</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image13.png')">
+                <img src="./images/terraform/image13.png" alt="Figure 13: Updating Package Index" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Package Update — Running sudo apt update on Ubuntu</span>
+                <span class="np-fig-badge">Fig. 13</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image14.png')">
+                <img src="./images/terraform/image14.png" alt="Figure 14: Adding HashiCorp GPG Repository Key" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Repository Setup — Importing HashiCorp GPG Key &amp; Adding Apt Repository</span>
+                <span class="np-fig-badge">Fig. 14</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image15.png')">
+                <img src="./images/terraform/image15.png" alt="Figure 15: Terraform Installation Complete Verification" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Terraform Installed — Successful APT Installation &amp; Version Verification</span>
+                <span class="np-fig-badge">Fig. 15</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 3 -->
+          <section id="step-3">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 3</span> Writing Terraform Codebase Architecture (<code>main.tf</code>)
+            </h3>
+
+            <p class="np-body">
+              Create a working directory and define the Terraform specification in <code>main.tf</code>. The configuration declares the required Terraform version, HashiCorp AWS provider requirements, the target AWS region (<code>ap-south-1</code>), and an <code>aws_instance</code> resource specifying the Ubuntu 22.04 AMI, <code>t3.micro</code> size, VPC subnet, and resource tags.
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>HCL — main.tf</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code># main.tf — AWS Infrastructure Provisioning Specification
+
+terraform {
+  required_version = ">= 1.4.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 5.0.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_instance" "example" {
+  ami           = "ami-0f5ee92e2d63afc18"   # Ubuntu 22.04 LTS (ap-south-1)
+  instance_type = "t3.micro"
+  subnet_id     = "subnet-01107958748815e75"
+
+  tags = {
+    Name = "terraform-ec2"
+  }
+}</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image16.png')">
+                <img src="./images/terraform/image16.png" alt="Figure 16: Creating main.tf File in Terminal" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Code Specification — Creating main.tf for Terraform EC2 Definition</span>
+                <span class="np-fig-badge">Fig. 16</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 4 -->
+          <section id="step-4">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 4</span> Execution Lifecycle: <code>init</code>, <code>plan</code> &amp; <code>apply</code>
+            </h3>
+
+            <p class="np-body">
+              Execute the three core phases of the Terraform operational workflow:
+              <br /><br />
+              <strong>1. <code>terraform init</code></strong>: Initializes the directory, configures backend state tracking, and downloads the required AWS provider plugin.
+              <br />
+              <strong>2. <code>terraform plan</code></strong>: Generates an execution plan showing the exact infrastructure changes to be made.
+              <br />
+              <strong>3. <code>terraform apply</code></strong>: Provisions the resources on AWS upon user confirmation (typing <code>yes</code>).
+            </p>
+
+            <div class="np-code-block">
+              <div class="np-code-header">
+                <span>Bash — Terraform CLI Pipeline Execution</span>
+                <button class="np-code-copy" onclick="copyCode(this)">Copy</button>
+              </div>
+              <pre><code># 1. Download HashiCorp AWS provider plugin & initialize workspace
+terraform init
+
+# 2. Perform dry-run plan inspection
+terraform plan
+
+# 3. Apply infrastructure plan to provision EC2 instance
+terraform apply</code></pre>
+            </div>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image17.png')">
+                <img src="./images/terraform/image17.png" alt="Figure 17: Terraform Init Provider Plugin Download" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Terraform Init — Initializing AWS Provider Plugin &amp; Backend Directory</span>
+                <span class="np-fig-badge">Fig. 17</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image18.png')">
+                <img src="./images/terraform/image18.png" alt="Figure 18: Terraform Plan Output Generation" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Terraform Plan — Dry-Run Execution Plan Preview (1 Resource to Add)</span>
+                <span class="np-fig-badge">Fig. 18</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image19.png')">
+                <img src="./images/terraform/image19.png" alt="Figure 19: Terraform Apply Confirmation Prompt" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Terraform Apply — Confirming Resource Creation (Type 'yes')</span>
+                <span class="np-fig-badge">Fig. 19</span>
+              </figcaption>
+            </figure>
+          </section>
+
+
+          <!-- STEP 5 -->
+          <section id="step-5">
+            <h3 class="np-step-heading">
+              <span class="np-step-num">STEP 5</span> Apply Success &amp; AWS EC2 Console Verification
+            </h3>
+
+            <p class="np-body">
+              Once Terraform completes the API execution, verify the state update confirmation in terminal and inspect the newly created instance inside the AWS Management Console under EC2 Instances.
+            </p>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image20.png')">
+                <img src="./images/terraform/image20.png" alt="Figure 20: Terraform Apply Complete Output" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>Apply Complete — 1 Resource Added Successfully with State Saved</span>
+                <span class="np-fig-badge">Fig. 20</span>
+              </figcaption>
+            </figure>
+
+            <figure class="np-figure">
+              <div class="np-img-box" onclick="openLightbox('./images/terraform/image21.png')">
+                <img src="./images/terraform/image21.png" alt="Figure 21: AWS Console Verification of terraform-ec2 Instance" />
+              </div>
+              <figcaption class="np-fig-caption">
+                <span>AWS EC2 Console — Verification of Provisioned terraform-ec2 Instance</span>
+                <span class="np-fig-badge">Fig. 21</span>
+              </figcaption>
+            </figure>
+
+            <div class="np-callout" style="border-color: #2da44e; background: #f6fef9; box-shadow: 4px 4px 0 #2da44e;">
+              <div class="np-callout-title" style="color: #2da44e;">✅ Provisioning Verification Successful</div>
+              <p class="np-body" style="margin-bottom:0;">
+                <strong>Infrastructure is operational!</strong> Terraform successfully provisioned the target AWS EC2 instance (<code>terraform-ec2</code>) inside the specified VPC subnet with zero manual intervention or console drift.
+              </p>
+            </div>
+          </section>
+
+        </main>
+
+
+        <!-- RIGHT COLUMN: Command Reference & Best Practices -->
+        <aside class="np-col-right">
+          <div class="np-section-tag">Quick Reference</div>
+
+          <div class="np-subheading" style="margin-top:0;">Essential Commands</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Initialize Working Dir:</strong></p>
+          <div class="np-quick-cmd">terraform init</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Format Code Syntax:</strong></p>
+          <div class="np-quick-cmd">terraform fmt</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Validate HCL Syntax:</strong></p>
+          <div class="np-quick-cmd">terraform validate</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Inspect Dry-Run Plan:</strong></p>
+          <div class="np-quick-cmd">terraform plan</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Apply Changes:</strong></p>
+          <div class="np-quick-cmd">terraform apply -auto-approve</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Destroy Infrastructure:</strong></p>
+          <div class="np-quick-cmd">terraform destroy</div>
+
+          <p class="np-body" style="font-size:0.75rem; margin-bottom:0.4rem;"><strong>Inspect State File:</strong></p>
+          <div class="np-quick-cmd">terraform state list</div>
+
+          <div class="np-section-tag" style="margin-top: 2rem;">IaC Best Practices</div>
+          <ul class="np-body" style="font-size: 0.78rem; padding-left: 1rem; line-height: 1.6;">
+            <li>Store state remotely in S3 with DynamoDB lock</li>
+            <li>Pin Terraform &amp; Provider version constraints</li>
+            <li>Use zero hardcoded secrets (AWS Secrets Manager)</li>
+            <li>Enforce modular directory structure (modules/)</li>
+            <li>Implement least privilege IAM security policies</li>
+            <li>Run <code>terraform fmt</code> before code reviews</li>
+          </ul>
+
+          <div class="np-stat-box" style="margin-top: 2.5rem; background: var(--paper);">
+            <div class="np-stat-label">Published By</div>
+            <div class="np-small-head" style="margin: 0.4rem 0;">Kishan Kalandoor</div>
+            <p class="np-body" style="font-size: 0.7rem; margin: 0;">Software Engineer &amp; Researcher</p>
+          </div>
+        </aside>
+
+      </div> <!-- END THREE-COLUMN GRID -->
+
+    </div> <!-- END CONTAINER -->
+  </div>
+
+
+  <!-- LIGHTBOX MODAL FOR ENLARGING IMAGES -->
+  <div class="np-lightbox" id="np-lightbox" onclick="closeLightbox()">
+    <span class="np-lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="np-lightbox-img" id="np-lightbox-img" src="" alt="Enlarged Screenshot" />
+  </div>
+
+
+  <!-- SCRIPT FOR LIGHTBOX & COPY COMMANDS -->
+  <script>
+    function openLightbox(src) {
+      const lightbox = document.getElementById('np-lightbox');
+      const img = document.getElementById('np-lightbox-img');
+      img.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('np-lightbox');
+      lightbox.classList.remove('active');
+    }
+
+    // Close lightbox on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      const codeText = pre.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#844fba';
+        btn.style.color = '#ffffff';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  </script>
+  <script src="./javascript/portfolio.js" defer></script>
+</body>
+
+</html>
