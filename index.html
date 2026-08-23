@@ -84,6 +84,7 @@
     <ul class="nav-links">
       <li><a href="#newspaper">About</a></li>
       <li><a href="#projects">Work</a></li>
+      <li><a href="#casestudy">Case Study</a></li>
       <li><a href="#blog">Blog</a></li>
       <li><a href="#research">Research</a></li>
       <li><a href="#experience">Experience</a></li>
@@ -98,6 +99,7 @@
     <img src="./logo-white.png" alt="KK" class="mm-logo" />
     <a href="#newspaper" class="mm-link">About</a>
     <a href="#projects" class="mm-link">Work</a>
+    <a href="#casestudy" class="mm-link">Case Study</a>
     <a href="#blog" class="mm-link">Blog</a>
     <a href="#research" class="mm-link">Research</a>
     <a href="#experience" class="mm-link">Experience</a>
@@ -327,6 +329,38 @@
       </article>
     </div>
 
+    <!-- CASE STUDY SECTION -->
+    <div id="casestudy" style="margin-top: 4rem;">
+      <div class="section-header" style="border-top: 1px solid rgba(255,255,255,.09); padding-top: 3rem;">
+        <div>
+          <div class="section-eyebrow">Enterprise Telecommunications</div>
+          <h2 class="section-title" style="color: #ffffff;">Case <em>Study</em></h2>
+        </div>
+        <div class="section-count" style="color: rgba(255,255,255,0.07);">01</div>
+      </div>
+
+      <div class="blog-grid">
+        <article class="blog-card reveal" onclick="window.location.href='telecom_case_study.html'" role="button" tabindex="0">
+          <div class="blog-card-logo" style="--logo-color: #844fba; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-diagram-3-fill" style="font-size: 2.5rem; color: var(--white);"></i>
+          </div>
+          <div class="blog-card-body">
+            <div class="blog-card-num">01</div>
+            <div class="blog-card-tag">Telecom AI &amp; Network Automation</div>
+            <h3 class="blog-card-title">Fragmented Telecom Operations</h3>
+            <p class="blog-card-desc" style="-webkit-line-clamp: 6;">The telecom and broadband ecosystem remains highly fragmented, with ISPs and network agencies relying on disconnected systems, manual communication, and multiple operational tools across customer service, network management, field operations, billing, inventory, and procurement. This results in delayed issue resolution, inefficient coordination, limited operational visibility, and higher costs. A unified, AI-powered platform is needed to connect the entire telecom value chain and enable intelligent, real-time coordination across customers, infrastructure, field teams, and vendors.</p>
+            <div class="blog-card-tech">
+              <span>AI</span><span>Telecom</span><span>Networking</span><span>Automation</span>
+            </div>
+            <div class="blog-card-footer">
+              <a class="blog-card-link" href="telecom_case_study.html">View Case Study <span>↗</span></a>
+              <span class="blog-card-year">2026</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
     <!-- BLOG & TECHNICAL MANUALS SECTION -->
     <div id="blog" style="margin-top: 4rem;">
       <div class="section-header" style="border-top: 1px solid rgba(255,255,255,.09); padding-top: 3rem;">
@@ -488,19 +522,16 @@
             <span class="ow-arr">↗</span>
           </div>
         </article>
-        <article class="ow-card reveal reveal-delay-1">
+        <article class="ow-card reveal reveal-delay-1" onclick="window.location.href='telecom_case_study.html'" style="cursor: pointer;">
           <div class="ow-num">02</div>
-          <div class="ow-tag">AI · Agentic Systems · Research</div>
-          <h3 class="ow-title">Agentic AI — Cattle Dermatological Disease Prediction</h3>
-          <p class="ow-desc">Research-grade AI system using MobileNetV2 with multi-gate image validation to autonomously
-            detect cattle skin diseases. Integrates an autonomous SRE layer and LLM-based veterinary advisory generation
-            using the OpenAI API.</p>
+          <div class="ow-tag">Case Study · Enterprise AI &amp; Infrastructure</div>
+          <h3 class="ow-title">Telecom Sales, Network &amp; Supply Chain Automation</h3>
+          <p class="ow-desc">AI-powered unified ecosystem connecting manufacturers, distributors, dealers, ISPs, and customers. Features zero-downtime architecture, intelligent NOC, and automated field dispatch logic.</p>
           <div class="ow-tech">
-            <span>MobileNetV2</span><span>Agentic AI</span><span>Python</span><span>OpenAI
-              API</span><span>PyTorch</span>
+            <span>AI Orchestration</span><span>Network Ops</span><span>Agentic AI</span>
           </div>
           <div class="ow-footer">
-            <span class="ow-meta">IEEE Access · Under Review 2026</span>
+            <span class="ow-meta">Enterprise Case Study · 2026</span>
             <span class="ow-arr">↗</span>
           </div>
         </article>
@@ -540,10 +571,10 @@
           <div class="rc-venue">CISCON International Conference 2026</div>
           <h3 class="rc-title">Explainable AI for Ethical Product Assessment</h3>
           <p class="rc-desc">P7000-aligned ethical AI framework using transformers and SHAP analysis for
-            transparent, bias-aware product evaluation across global supply chains.</p>
+            transparent, bias-aware product evaluation across global supply chains. Won the Best Paper Award for Optimal &amp; Sustainable Technologies.</p>
         </div>
         <div class="rc-meta">
-          <span class="rc-badge">Published</span>
+          <span class="rc-badge award">🏆 Best Paper Award</span>
           <span class="rc-year">2026</span>
         </div>
       </div>
@@ -610,9 +641,29 @@
         <div class="section-eyebrow" style="color:var(--mid)">Career</div>
         <h2 class="section-title" style="color:var(--ink)">Work <em>Experience</em></h2>
       </div>
-      <div class="section-count" style="color:rgba(10,10,10,0.06)">03</div>
+      <div class="section-count" style="color:rgba(10,10,10,0.06)">04</div>
     </div>
     <div class="exp-list">
+      <div class="exp-item reveal">
+        <div class="exp-meta">
+          <div class="exp-company-row">
+            <img src="./pace-clean.png" alt="Pace Wisdom Solutions Logo" class="exp-company-logo" />
+          </div>
+          <div class="exp-period">May 2026 – Present</div>
+          <div class="exp-company">Pace Wisdom Solutions</div>
+          <div class="exp-location">Karnataka, India</div>
+        </div>
+        <div>
+          <div class="exp-role">Forward Deployed Engineer</div>
+          <ul class="exp-bullets">
+            <li>Collaborated with enterprise clients to analyze business requirements and deliver production-ready AI and cloud-native solutions.</li>
+            <li>Designed and deployed Agentic AI systems, Voice AI applications, and multi-agent workflows using FastAPI, Docker, and modern cloud infrastructure.</li>
+            <li>Built and integrated AI agents with enterprise and open-source platforms, REST APIs, webhooks, and third-party services to automate business workflows.</li>
+            <li>Developed and deployed AI-powered automation platforms, and intelligent backend services with CI/CD, monitoring, and scalable cloud architecture.</li>
+            <li>Worked across software engineering, DevOps, solution architecture, and customer collaboration to deliver end-to-end production solutions.</li>
+          </ul>
+        </div>
+      </div>
       <div class="exp-item reveal">
         <div class="exp-meta">
           <div class="exp-company-row">

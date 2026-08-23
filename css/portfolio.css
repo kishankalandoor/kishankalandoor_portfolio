@@ -44,6 +44,7 @@ a, button, input, select, textarea, [role="button"], .nav-logo, .pill, .fl-link,
 }
 
 #cursor-follower {
+  display: none;
   width: 42px;
   height: 42px;
   border: 1.5px solid rgba(200, 55, 45, 0.6);
@@ -55,12 +56,9 @@ a, button, input, select, textarea, [role="button"], .nav-logo, .pill, .fl-link,
   pointer-events: none;
   z-index: 99999;
   transform: translate(-50%, -50%);
-  display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 0 20px rgba(200, 55, 45, 0.3), inset 0 0 10px rgba(200, 55, 45, 0.08);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
   transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
               height 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
               background-color 0.3s ease,
